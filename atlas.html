@@ -147,7 +147,7 @@
       .showAtmosphere(true)
       .atmosphereColor("#c5a15b")
       .atmosphereAltitude(0.18)
-     .pointsData([
+.pointsData([
   {name:"Diocese de Paris",lat:48.8566,lng:2.3522},
   {name:"Diocese de Leiria-Fátima",lat:39.7436,lng:-8.8071},
   {name:"Diocese de Nova York",lat:40.7128,lng:-74.0060},
@@ -160,15 +160,10 @@
   {name:"Prelazia do Rio de Janeiro",lat:-22.9068,lng:-43.1729},
   {name:"Diocese de Roma",lat:41.9028,lng:12.4964}
 ])
-          name: "Arquidiocese Metropolitana de São Paulo",
-          lat: -23.5505,
-          lng: -46.6333
-        }
-      ])
-      .pointLat(d => d.lat)
-      .pointLng(d => d.lng)
-      .pointColor(() => "#e0bd72")
-      .pointRadius(0.55)
+.pointLat(d => d.lat)
+.pointLng(d => d.lng)
+.pointColor(() => "#e0bd72")
+.pointRadius(0.55)
       .pointAltitude(0.03)
       .pointLabel(d => d.name)
       .onPointClick(d => {
