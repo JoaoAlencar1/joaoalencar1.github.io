@@ -65,4 +65,47 @@ const observer = new IntersectionObserver(entries => {
     }
   });
 }, {rootMargin:'-35% 0px -55% 0px'});
-sections.forEach(section => observer.observe(section));
+sections.forEach(section => observer.observe(section));/* =========================================
+   MODO CLARO E MODO ESCURO
+   ========================================= */
+
+const themeToggle = document.getElementById('themeToggle');
+const themeIcon = document.getElementById('themeIcon');
+
+// Recupera a preferência salva pelo visitante.
+const savedTheme = localStorage.getItem('domJoaoTheme');
+
+// Aplica o tema escolhido.
+function applyTheme(theme) {
+  document.body.setAttribute('data-theme', theme);
+
+  const isDark = theme === 'dark';
+
+  themeIcon.textContent = isDark ? '☀' : '☾';
+
+  themeToggle.setAttribute(
+    'aria-label',
+    isDark ? 'Ativar modo claro' : 'Ativar modo escuro'
+  );
+
+  themeToggle.setAttribute(
+    'title',
+    isDark ? 'Ativar modo claro' : 'Ativar modo escuro'
+  );
+}
+
+// Se houver preferência salva, utiliza-a.
+// Caso contrário, começa no modo claro.
+applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+
+// Alterna entre os dois temas ao clicar no botão.
+themeToggle.addEventListener('click', () => {
+  const currentTheme = document.body.getAttribute('data-theme');
+
+  const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+
+  applyTheme(newTheme);
+
+  // Guarda a escolha para a próxima visita.
+  localStorage.setItem('domJoaoTheme', newTheme);
+});
