@@ -337,10 +337,10 @@ body[data-theme="dark"] #closeSearch {
 
 .hero {
   background-image: url("assets/entrada-claro.webp.png") !important;
-  background-size: contain;
+  background-size: cover;
   background-position: center center;
   background-repeat: no-repeat;
-  background-color: #e9e2d7;
+  min-height: 750px;
 }
 
 body[data-theme="dark"] .hero {
