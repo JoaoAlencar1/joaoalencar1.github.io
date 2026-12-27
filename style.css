@@ -162,3 +162,156 @@ body[data-theme="dark"] .button-burgundy {
   color: #fff;
 }
 }
+/* =====================================
+   SISTEMA DE PESQUISA INSTITUCIONAL
+   ===================================== */
+
+.search-toggle {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--wine);
+  font-size: 27px;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.search-toggle:hover {
+  background: var(--gold);
+  color: #281c17;
+}
+
+.search-panel {
+  position: relative;
+  z-index: 20;
+  max-width: 850px;
+  margin: 20px auto;
+  padding: 20px;
+  background: var(--cream);
+  border: 1px solid var(--gold);
+  border-radius: 12px;
+  box-shadow: 0 12px 35px #0002;
+}
+
+.search-panel[hidden] {
+  display: none;
+}
+
+.search-form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.search-form > span {
+  color: var(--gold);
+  font-size: 26px;
+}
+
+.search-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #c5a15b66;
+  border-radius: 6px;
+  background: #fff;
+  color: #282321;
+  font-size: 14px;
+}
+
+.search-form button {
+  border: 0;
+  cursor: pointer;
+  padding: 12px 15px;
+  border-radius: 6px;
+}
+
+.search-form button[type="submit"] {
+  background: #641d32;
+  color: white;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+#closeSearch {
+  background: transparent;
+  color: var(--wine);
+  font-size: 23px;
+}
+
+.search-results {
+  margin-top: 15px;
+  color: #51443f;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+}
+
+.search-result {
+  display: block;
+  padding: 13px 10px;
+  border-top: 1px solid #c5a15b55;
+  color: #641d32;
+  text-decoration: none;
+}
+
+.search-result:hover {
+  background: #c5a15b22;
+}
+
+.search-result strong {
+  display: block;
+  margin-bottom: 5px;
+}
+
+.search-result small {
+  color: #756d66;
+  line-height: 1.5;
+}
+
+body[data-theme="dark"] .search-panel {
+  background: #30252b;
+}
+
+body[data-theme="dark"] .search-form input {
+  background: #211b1f;
+  color: #f3ece8;
+  border-color: var(--gold);
+}
+
+body[data-theme="dark"] .search-results {
+  color: #f3ece8;
+}
+
+body[data-theme="dark"] .search-result {
+  color: #e2bdc7;
+}
+
+body[data-theme="dark"] .search-result small {
+  color: #c4b7b2;
+}
+
+body[data-theme="dark"] #closeSearch {
+  color: var(--gold);
+}
+
+@media (max-width: 600px) {
+  .search-panel {
+    margin: 12px;
+    padding: 14px;
+  }
+
+  .search-form {
+    gap: 7px;
+  }
+
+  .search-form button[type="submit"] {
+    padding: 11px 9px;
+  }
+}
+
