@@ -331,6 +331,13 @@ body[data-theme="dark"] #closeSearch {
 
 body[data-theme="dark"] .hero {
   background-image: url("assets/entrada-escuro.webp.png") !important;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+body[data-theme="dark"] .hero {
+  background-image: url("assets/entrada-escuro.webp.png") !important;
 }
 
 
