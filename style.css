@@ -350,4 +350,13 @@ body[data-theme="dark"] .hero {
 body[data-theme="dark"] .hero {
   background-image: url("assets/entrada-escuro.webp");
 }
+/* Brasão da página inicial — modo claro */
+.hero-crest img {
+  filter: brightness(0.65) contrast(1.15);
+  transition: filter 0.4s ease;
+}
 
+/* Brasão da página inicial — modo escuro */
+body[data-theme="dark"] .hero-crest img {
+  filter: brightness(1.4) contrast(1.1);
+}
