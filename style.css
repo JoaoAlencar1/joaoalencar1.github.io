@@ -153,5 +153,12 @@ body[data-theme="dark"] dialog p {
 }
 
 body[data-theme="dark"] .close-modal {
-  color: var(--gold);
+  color: var(--gold);body[data-theme="dark"] .dicastery-section {
+  background: #4b2432;
+}
+
+body[data-theme="dark"] .button-burgundy {
+  background: #641d32;
+  color: #fff;
+}
 }
