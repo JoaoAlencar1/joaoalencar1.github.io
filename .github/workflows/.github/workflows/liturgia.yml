@@ -1,38 +1,28 @@
 
-name: Atualização da Liturgia Diária
+name: Diagnóstico da Liturgia CNBB
 
 on:
   schedule:
     - cron: '15 0 * * *'
       timezone: America/Fortaleza
-
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  atualizar-liturgia:
+  diagnostico:
     runs-on: ubuntu-latest
 
     steps:
       - name: Baixar repositório
         uses: actions/checkout@v4
 
-      - name: Preparar ambiente Python
+      - name: Preparar Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      - name: Atualizar liturgia
-        run: |
-          echo "Preparando atualização da Liturgia Diária."
-          echo "Data de execução: $(date +'%Y-%m-%d')"
+      - name: Consultar CNBB
+        run: python scripts/diagnostico_cnbb.py
 
-      - name: Salvar alterações
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dados/liturgia
-          git diff --cached --quiet || git commit -m "Atualização da liturgia diária"
-          git push
