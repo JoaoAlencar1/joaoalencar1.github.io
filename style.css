@@ -319,3 +319,13 @@ body[data-theme="dark"] #closeSearch {
   }
 }
 
+/* Imagem de entrada — modo claro */
+.hero {
+  background-image: url("assets/entrada-claro.webp");
+}
+
+/* Imagem de entrada — modo escuro */
+body[data-theme="dark"] .hero {
+  background-image: url("assets/entrada-escuro.webp");
+}
+
