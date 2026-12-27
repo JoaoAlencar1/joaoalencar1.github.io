@@ -1,84 +1,156 @@
 
 (() => {
-  const abrir = document.getElementById("abrirRosario");
-  const tela = document.getElementById("telaRosario");
-  const fechar = document.getElementById("fecharRosario");
-  const cena = document.getElementById("rosarioCena");
+  "use strict";
 
-  if (!abrir || !tela || !cena || !window.THREE) return;
+  const $ = id => document.getElementById(id);
+  const abrir = $("abrirRosario");
+  const tela = $("telaRosario");
+  const fechar = $("fecharRosario");
+  const cena = $("rosarioCena");
 
-  let renderer, camera, scene, rosario;
-  let animacao;
-  let arrastando = false;
-  let moveu = false;
-  let inicioX = 0;
-  let inicioY = 0;
-  let rotacaoInicial = 0;
-  let rotacaoXInicial = 0;
-  let contas = [];
-  let raycaster;
-  let ponteiro;
-
-  const materialMadeira = new THREE.MeshPhysicalMaterial({
-    color: 0x542a24,
-    roughness: 0.29,
-    metalness: 0.02,
-    clearcoat: 0.8,
-    clearcoatRoughness: 0.18
-  });
-
-  const materialDourado = new THREE.MeshStandardMaterial({
-    color: 0xc5a15b,
-    metalness: 0.82,
-    roughness: 0.24
-  });
-
-  const materialCristo = new THREE.MeshStandardMaterial({
-    color: 0xb99b7d,
-    roughness: 0.65
-  });
-
-  function esfera(x, y, z, raio, material, nome) {
-    const geometria = new THREE.SphereGeometry(raio, 32, 24);
-    const objeto = new THREE.Mesh(geometria, material);
-    objeto.position.set(x, y, z);
-    objeto.name = nome || "";
-    rosario.add(objeto);
-    return objeto;
+  if (!abrir || !tela || !cena || !window.THREE) {
+    console.error("Rosário: elementos ou Three.js não encontrados.");
+    return;
   }
 
-  function elo(a, b, raio = 0.018) {
+  if (window.__rosarioMarianoIniciado) return;
+  window.__rosarioMarianoIniciado = true;
+
+  const THREE = window.THREE;
+  const STORAGE = "capela_rosario_progresso_v2";
+
+  let scene, camera, renderer, rosario, raycaster, pointer;
+  let contas = [];
+  let objetosSelecionaveis = [];
+  let sequencia = [];
+  let etapa = 0;
+  let iniciado = false;
+  let arrastando = false;
+  let movendo = false;
+  let inicioX = 0, inicioY = 0;
+  let rotY = 0, rotX = 0;
+  let velocidadeY = 0, velocidadeX = 0;
+  let ultimoX = 0, ultimoY = 0;
+  let escalaZoom = 1;
+  let frame = null;
+  let ultimaContaSelecionada = null;
+
+  const madeira = new THREE.MeshPhysicalMaterial({
+    color: 0x572a22,
+    roughness: 0.25,
+    metalness: 0.03,
+    clearcoat: 1,
+    clearcoatRoughness: 0.16
+  });
+
+  const madeiraClara = new THREE.MeshPhysicalMaterial({
+    color: 0x80503b,
+    roughness: 0.3,
+    clearcoat: 0.8
+  });
+
+  const ouro = new THREE.MeshStandardMaterial({
+    color: 0xc6a15b,
+    metalness: 0.88,
+    roughness: 0.23
+  });
+
+  const ouroClaro = new THREE.MeshStandardMaterial({
+    color: 0xf0d99b,
+    metalness: 0.82,
+    roughness: 0.2
+  });
+
+  const marfim = new THREE.MeshPhysicalMaterial({
+    color: 0xf0e5d0,
+    roughness: 0.3,
+    clearcoat: 0.6
+  });
+
+  const peleCristo = new THREE.MeshStandardMaterial({
+    color: 0xc5a17e,
+    roughness: 0.6
+  });
+
+  function esfera(x, y, z, raio, material, nome = "") {
+    const mesh = new THREE.Mesh(
+      new THREE.SphereGeometry(raio, 40, 32),
+      material.clone()
+    );
+
+    mesh.position.set(x, y, z);
+    mesh.name = nome;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    rosario.add(mesh);
+
+    if (nome) objetosSelecionaveis.push(mesh);
+    return mesh;
+  }
+
+  function cilindroEntre(a, b, raio, material, segmentos = 12) {
     const inicio = new THREE.Vector3(...a);
     const fim = new THREE.Vector3(...b);
     const direcao = new THREE.Vector3().subVectors(fim, inicio);
-    const geometria = new THREE.CylinderGeometry(
-      raio, raio, direcao.length(), 8
+
+    const mesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(
+        raio, raio, direcao.length(), segmentos
+      ),
+      material
     );
-    const objeto = new THREE.Mesh(geometria, materialDourado);
-    objeto.position.copy(inicio).add(fim).multiplyScalar(0.5);
-    objeto.quaternion.setFromUnitVectors(
+
+    mesh.position.copy(inicio).add(fim).multiplyScalar(0.5);
+    mesh.quaternion.setFromUnitVectors(
       new THREE.Vector3(0, 1, 0),
-      direcao.normalize()
+      direcao.clone().normalize()
     );
-    rosario.add(objeto);
+
+    mesh.castShadow = true;
+    rosario.add(mesh);
+    return mesh;
   }
 
-  function conta(x, y, grande, identificacao) {
-    const raio = grande ? 0.145 : 0.092;
-    const objeto = esfera(
+  function elo(a, b) {
+    cilindroEntre(a, b, 0.018, ouro, 10);
+  }
+
+  function argola(x, y, z, tamanho = 0.045) {
+    const mesh = new THREE.Mesh(
+      new THREE.TorusGeometry(tamanho, 0.012, 8, 24),
+      ouroClaro
+    );
+    mesh.position.set(x, y, z);
+    rosario.add(mesh);
+    return mesh;
+  }
+
+  function criarConta(x, y, grande, identificacao, tipo) {
+    const raio = grande ? 0.145 : 0.088;
+    const material = tipo === "marfim" ? marfim : madeira;
+
+    const mesh = esfera(
       x, y, 0,
       raio,
-      materialMadeira.clone(),
+      material,
       identificacao
     );
 
-    objeto.userData.contaRosario = true;
-    objeto.userData.original = objeto.material.color.clone();
-    contas.push(objeto);
-    return objeto;
+    mesh.userData = {
+      ...mesh.userData,
+      tipo,
+      grande,
+      identificacao,
+      original: mesh.material.color.clone(),
+      emissivoOriginal: mesh.material.emissive.clone()
+    };
+
+    mesh.userData.conta = true;
+    contas.push(mesh);
+    return mesh;
   }
 
-  function criarVoltaPrincipal() {
+  function criarContasDoRosario() {
     const rx = 2.45;
     const ry = 2.05;
     const total = 55;
@@ -96,206 +168,454 @@
         pontos.push([x, y]);
 
         const grande = posicao === 0;
-        conta(
-          x, y, grande,
-          grande
-            ? `Pai-Nosso da dezena ${dezena + 1}`
-            : `Ave-Maria ${posicao} da dezena ${dezena + 1}`
-        );
+        const nome = grande
+          ? `Pai-Nosso da ${dezena + 1}ª dezena`
+          : `Ave-Maria ${posicao} da ${dezena + 1}ª dezena`;
+
+        criarConta(x, y, grande, nome, "madeira");
       }
     }
 
     for (let i = 0; i < pontos.length; i++) {
-      const atual = pontos[i];
-      const proximo = pontos[(i + 1) % pontos.length];
-      elo([atual[0], atual[1], 0], [proximo[0], proximo[1], 0]);
+      const a = pontos[i];
+      const b = pontos[(i + 1) % pontos.length];
+
+      elo([a[0], a[1], 0], [b[0], b[1], 0]);
+      argola(a[0], a[1], 0, 0.035);
     }
+  }
+
+  function criarMedalha() {
+    const grupo = new THREE.Group();
+    grupo.position.set(0, -2.24, 0);
+    rosario.add(grupo);
+
+    const base = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.27, 0.27, 0.10, 64),
+      ouro
+    );
+    base.rotation.x = Math.PI / 2;
+    grupo.add(base);
+
+    const centro = new THREE.Mesh(
+      new THREE.CircleGeometry(0.22, 64),
+      new THREE.MeshStandardMaterial({
+        color: 0x702c43,
+        roughness: 0.42
+      })
+    );
+    centro.position.z = 0.06;
+    grupo.add(centro);
+
+    const aro = new THREE.Mesh(
+      new THREE.TorusGeometry(0.225, 0.018, 12, 64),
+      ouroClaro
+    );
+    aro.position.z = 0.07;
+    grupo.add(aro);
+
+    // Silhueta mariana simbólica em relevo.
+    const manto = new THREE.Mesh(
+      new THREE.ConeGeometry(0.105, 0.25, 32),
+      ouroClaro
+    );
+    manto.position.set(0, -0.035, 0.085);
+    grupo.add(manto);
+
+    const cabeca = new THREE.Mesh(
+      new THREE.SphereGeometry(0.052, 24, 20),
+      ouroClaro
+    );
+    cabeca.position.set(0, 0.105, 0.09);
+    grupo.add(cabeca);
+
+    const halo = new THREE.Mesh(
+      new THREE.TorusGeometry(0.075, 0.009, 8, 40),
+      ouroClaro
+    );
+    halo.position.set(0, 0.105, 0.09);
+    grupo.add(halo);
+
+    const argolaSuperior = new THREE.Mesh(
+      new THREE.TorusGeometry(0.065, 0.012, 8, 24),
+      ouro
+    );
+    argolaSuperior.position.set(0, 0.32, 0);
+    grupo.add(argolaSuperior);
+
+    return grupo;
   }
 
   function criarHaste() {
-    const posicoes = [
-      [0, -2.35],
-      [0, -2.75],
-      [0, -3.12],
-      [0, -3.49]
+    const medalhaY = -2.24;
+    const pontos = [
+      [0, -2.68],
+      [0, -3.08],
+      [0, -3.45],
+      [0, -3.82]
     ];
 
-    const medalhaY = -2.15;
+    elo([0, medalhaY - 0.29, 0], [0, -2.68, 0]);
 
-    esfera(0, medalhaY, 0, 0.25, materialDourado, "Medalha central");
-
-    const centro = esfera(
-      0, medalhaY, 0.045, 0.17,
-      new THREE.MeshStandardMaterial({
-        color: 0x6a2639,
-        roughness: 0.45
-      }),
-      "Medalha mariana"
-    );
-
-    // Detalhe central simbólico da medalha.
-    esfera(0, medalhaY + 0.055, 0.19, 0.055, materialDourado);
-    esfera(-0.055, medalhaY - 0.025, 0.19, 0.035, materialDourado);
-    esfera(0.055, medalhaY - 0.025, 0.19, 0.035, materialDourado);
-
-    let anterior = [0, medalhaY - 0.22, 0];
-
-    posicoes.forEach((p, i) => {
+    pontos.forEach((p, i) => {
       const grande = i === 0;
-      const raio = grande ? 0.145 : 0.092;
 
-      const atual = [p[0], p[1], 0];
-      elo(anterior, atual);
+      criarConta(
+        p[0], p[1], grande,
+        grande
+          ? "Pai-Nosso inicial"
+          : `Ave-Maria inicial ${i}`,
+        "madeira"
+      );
 
-      conta(p[0], p[1], grande, grande
-        ? "Pai-Nosso inicial"
-        : `Ave-Maria inicial ${i}`);
-
-      anterior = atual;
+      if (i < pontos.length - 1) {
+        elo([p[0], p[1], 0], [pontos[i + 1][0], pontos[i + 1][1], 0]);
+      }
     });
 
-    // Corrente que liga a última conta ao crucifixo.
-    elo(anterior, [0, -3.88, 0]);
-
-    criarCrucifixo(0, -4.48);
+    elo([0, -3.82, 0], [0, -4.02, 0]);
+    criarCrucifixo();
   }
 
-  function criarCrucifixo(x, y) {
-    const madeira = materialMadeira;
+  function criarCrucifixo() {
+    const x = 0;
+    const y = -4.55;
+
+    const cruz = new THREE.Group();
+    cruz.position.set(x, y, 0);
+    rosario.add(cruz);
 
     const haste = new THREE.Mesh(
-      new THREE.BoxGeometry(0.16, 1.05, 0.13),
-      madeira
+      new THREE.BoxGeometry(0.17, 1.08, 0.16),
+      madeiraClara
     );
-    haste.position.set(x, y, 0);
-    rosario.add(haste);
+    cruz.add(haste);
 
     const travessa = new THREE.Mesh(
-      new THREE.BoxGeometry(0.68, 0.14, 0.14),
-      madeira
+      new THREE.BoxGeometry(0.70, 0.16, 0.17),
+      madeiraClara
     );
-    travessa.position.set(x, y + 0.22, 0);
-    rosario.add(travessa);
+    travessa.position.y = 0.22;
+    cruz.add(travessa);
 
+    const placa = new THREE.Mesh(
+      new THREE.BoxGeometry(0.24, 0.12, 0.08),
+      ouro
+    );
+    placa.position.set(0, 0.48, 0.11);
+    cruz.add(placa);
+
+    // Representação simplificada do corpo de Cristo.
     const corpo = new THREE.Mesh(
-      new THREE.BoxGeometry(0.12, 0.43, 0.055),
-      materialCristo
+      new THREE.CapsuleGeometry(0.065, 0.34, 8, 16),
+      peleCristo
     );
-    corpo.position.set(x, y + 0.16, 0.105);
-    rosario.add(corpo);
+    corpo.position.set(0, 0.18, 0.13);
+    cruz.add(corpo);
 
-    esfera(x, y + 0.43, 0.12, 0.085, materialCristo);
-  }
-
-  function criarRosario() {
-    scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xf7f4ee);
-
-    camera = new THREE.PerspectiveCamera(
-      42, 1, 0.1, 100
+    const cabeca = new THREE.Mesh(
+      new THREE.SphereGeometry(0.085, 24, 24),
+      peleCristo
     );
-    camera.position.set(0, 0, 12.5);
+    cabeca.position.set(0, 0.43, 0.15);
+    cruz.add(cabeca);
 
-    renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      alpha: false
-    });
+    const bracoEsq = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.035, 0.035, 0.39, 16),
+      peleCristo
+    );
+    bracoEsq.position.set(-0.20, 0.29, 0.14);
+    bracoEsq.rotation.z = Math.PI / 2.6;
+    cruz.add(bracoEsq);
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    const bracoDir = bracoEsq.clone();
+    bracoDir.position.x = 0.20;
+    bracoDir.rotation.z = -Math.PI / 2.6;
+    cruz.add(bracoDir);
 
-    cena.innerHTML = "";
-    cena.appendChild(renderer.domElement);
+    const pernas = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.035, 0.035, 0.35, 16),
+      peleCristo
+    );
+    pernas.position.set(0, -0.13, 0.14);
+    cruz.add(pernas);
 
-    scene.add(new THREE.AmbientLight(0xffffff, 1.5));
+    const detalhe = new THREE.Mesh(
+      new THREE.BoxGeometry(0.18, 0.09, 0.08),
+      marfim
+    );
+    detalhe.position.set(0, -0.03, 0.18);
+    cruz.add(detalhe);
 
-    const luz = new THREE.DirectionalLight(0xffffff, 3);
-    luz.position.set(-4, 6, 8);
-    scene.add(luz);
-
-    const preenchimento = new THREE.PointLight(0xd8b879, 1.5);
-    preenchimento.position.set(4, -3, 5);
-    scene.add(preenchimento);
-
-    rosario = new THREE.Group();
-    scene.add(rosario);
-
-    criarVoltaPrincipal();
-    criarHaste();
-
-    raycaster = new THREE.Raycaster();
-    ponteiro = new THREE.Vector2();
-
-    redimensionar();
-    animar();
+    objetosSelecionaveis.push(cruz);
+    cruz.userData.nome = "Crucifixo";
   }
 
-  function redimensionar() {
-    if (!renderer || !camera) return;
+  const oracoes = {
+    sinal: "Pelo sinal da Santa Cruz, livrai-nos, Deus, Nosso Senhor, dos nossos inimigos. Em nome do Pai e do Filho e do Espírito Santo. Amém.",
+    oferecimento: "Divino Jesus, nós Vos oferecemos este Terço que vamos rezar, meditando nos mistérios da nossa Redenção. Concedei-nos, pela intercessão de Maria, Vossa Mãe Santíssima, as virtudes que nos são necessárias para bem rezá-lo e a graça de ganharmos as indulgências desta santa devoção. Amém.",
+    creio: "Creio em Deus Pai todo-poderoso, criador do céu e da terra; e em Jesus Cristo, seu único Filho, nosso Senhor; que foi concebido pelo poder do Espírito Santo; nasceu da Virgem Maria; padeceu sob Pôncio Pilatos, foi crucificado, morto e sepultado; desceu à mansão dos mortos; ressuscitou ao terceiro dia; subiu aos céus; está sentado à direita de Deus Pai todo-poderoso, donde há de vir a julgar os vivos e os mortos. Creio no Espírito Santo, na Santa Igreja Católica, na comunhão dos santos, na remissão dos pecados, na ressurreição da carne e na vida eterna. Amém.",
+    pai: "Pai nosso que estais nos céus, santificado seja o vosso nome; venha a nós o vosso Reino; seja feita a vossa vontade, assim na terra como no céu. O pão nosso de cada dia nos dai hoje; perdoai-nos as nossas ofensas, assim como nós perdoamos a quem nos tem ofendido; e não nos deixeis cair em tentação, mas livrai-nos do mal. Amém.",
+    ave: "Ave, Maria, cheia de graça, o Senhor é convosco; bendita sois vós entre as mulheres, e bendito é o fruto do vosso ventre, Jesus. Santa Maria, Mãe de Deus, rogai por nós, pecadores, agora e na hora de nossa morte. Amém.",
+    gloria: "Glória ao Pai, ao Filho e ao Espírito Santo. Como era no princípio, agora e sempre. Amém.",
+    fatima: "Ó meu Jesus, perdoai-nos, livrai-nos do fogo do inferno, levai as almas todas para o céu e socorrei principalmente as que mais precisarem.",
+    agradecimento: "Infinitas graças vos damos, Soberana Rainha, pelos benefícios que todos os dias recebemos de vossas mãos liberais. Dignai-vos, agora e para sempre, tomar-nos debaixo do vosso poderoso amparo e, para mais vos obrigar, vos saudamos com uma Salve-Rainha.",
+    salve: "Salve, Rainha, Mãe de misericórdia, vida, doçura e esperança nossa, salve! A vós bradamos, os degredados filhos de Eva. A vós suspiramos, gemendo e chorando neste vale de lágrimas. Eia, pois, advogada nossa, esses vossos olhos misericordiosos a nós volvei. E depois deste desterro, mostrai-nos Jesus, bendito fruto do vosso ventre. Ó clemente, ó piedosa, ó doce sempre Virgem Maria. Rogai por nós, Santa Mãe de Deus, para que sejamos dignos das promessas de Cristo. Amém.",
+    resposta: "V. Rogai por nós, Santa Mãe de Deus. R. Para que sejamos dignos das promessas de Cristo. Amém."
+  };
 
-    const largura = cena.clientWidth || 600;
-    const altura = Math.max(420, cena.clientHeight || 620);
+  const mistérios = {
+    Gozosos: [
+      "A Anunciação do Anjo a Maria",
+      "A Visitação de Maria a Isabel",
+      "O Nascimento de Jesus",
+      "A Apresentação de Jesus no Templo",
+      "A Perda e o Encontro de Jesus no Templo"
+    ],
+    Dolorosos: [
+      "A Agonia de Jesus no Horto",
+      "A Flagelação de Jesus",
+      "A Coroação de Espinhos",
+      "Jesus carrega a Cruz até o Calvário",
+      "A Crucificação e Morte de Jesus"
+    ],
+    Gloriosos: [
+      "A Ressurreição de Jesus",
+      "A Ascensão de Jesus ao Céu",
+      "A Descida do Espírito Santo",
+      "A Assunção de Maria ao Céu",
+      "A Coroação de Maria como Rainha do Céu e da Terra"
+    ],
+    Luminosos: [
+      "O Batismo de Jesus no Rio Jordão",
+      "A autorrevelação de Jesus nas Bodas de Caná",
+      "O Anúncio do Reino de Deus",
+      "A Transfiguração de Jesus",
+      "A Instituição da Eucaristia"
+    ]
+  };
 
-    renderer.setSize(largura, altura);
-    camera.aspect = largura / altura;
-    camera.updateProjectionMatrix();
-
-    const escala = largura < 600 ? 0.82 : 1;
-    rosario.scale.setScalar(escala);
+  function misterioDoDia() {
+    const dia = new Date().getDay();
+    const tipos = {
+      0: "Gloriosos",
+      1: "Gozosos",
+      2: "Dolorosos",
+      3: "Gloriosos",
+      4: "Luminosos",
+      5: "Dolorosos",
+      6: "Gozosos"
+    };
+    return tipos[dia];
   }
 
-  function animar() {
-    animacao = requestAnimationFrame(animar);
+  function montarSequencia() {
+    const lista = [];
+    const tipo = misterioDoDia();
 
-    if (rosario && !arrastando) {
-      rosario.rotation.y += 0.0007;
+    function adicionar(titulo, texto, local, contaIndex = null, categoria = "") {
+      lista.push({ titulo, texto, local, contaIndex, categoria });
     }
 
-    renderer.render(scene, camera);
+    adicionar("Sinal da Cruz", oracoes.sinal, "Crucifixo");
+    adicionar("Oferecimento do Terço", oracoes.oferecimento, "Crucifixo");
+    adicionar("Creio", oracoes.creio, "Crucifixo");
+    adicionar("Pai-Nosso inicial", oracoes.pai, "Conta grande da haste", 55);
+    adicionar("Primeira Ave-Maria", oracoes.ave, "Primeira conta pequena da haste", 56);
+    adicionar("Segunda Ave-Maria", oracoes.ave, "Segunda conta pequena da haste", 57);
+    adicionar("Terceira Ave-Maria", oracoes.ave, "Terceira conta pequena da haste", 58);
+    adicionar("Glória ao Pai", oracoes.gloria, "Medalha mariana");
+    adicionar("Jaculatória de Fátima", oracoes.fatima, "Medalha mariana");
+
+    mistérios[tipo].forEach((nome, dezena) => {
+      adicionar(
+        `${dezena + 1}º Mistério ${tipo}`,
+        `Contemplemos: ${nome}.`,
+        "Meditação"
+      );
+
+      adicionar(
+        `Pai-Nosso — ${dezena + 1}ª dezena`,
+        oracoes.pai,
+        "Conta grande",
+        dezena * 11
+      );
+
+      for (let n = 1; n <= 10; n++) {
+        adicionar(
+          `Ave-Maria ${n}/10 — ${dezena + 1}ª dezena`,
+          oracoes.ave,
+          `Conta pequena ${n}`,
+          dezena * 11 + n
+        );
+      }
+
+      adicionar(
+        "Glória ao Pai",
+        oracoes.gloria,
+        "Final da dezena"
+      );
+
+      adicionar(
+        "Jaculatória de Fátima",
+        oracoes.fatima,
+        "Final da dezena"
+      );
+    });
+
+    adicionar("Agradecimento", oracoes.agradecimento, "Orações finais");
+    adicionar("Salve-Rainha", oracoes.salve, "Orações finais");
+    adicionar("Resposta final", oracoes.resposta, "Orações finais");
+    adicionar("Sinal da Cruz", oracoes.sinal, "Crucifixo");
+
+    return lista;
   }
 
-  function selecionar(evento) {
-    const retangulo = renderer.domElement.getBoundingClientRect();
+  function salvarProgresso() {
+    try {
+      localStorage.setItem(STORAGE, JSON.stringify({
+        etapa,
+        data: new Date().toISOString().slice(0, 10)
+      }));
+    } catch (e) {
+      console.warn("Não foi possível salvar o progresso.");
+    }
+  }
 
-    ponteiro.x =
-      ((evento.clientX - retangulo.left) / retangulo.width) * 2 - 1;
-    ponteiro.y =
-      -((evento.clientY - retangulo.top) / retangulo.height) * 2 + 1;
+  function restaurarProgresso() {
+    try {
+      const salvo = JSON.parse(localStorage.getItem(STORAGE));
+      if (salvo && salvo.data === new Date().toISOString().slice(0, 10)) {
+        etapa = Math.min(Math.max(0, salvo.etapa || 0), sequencia.length - 1);
+      }
+    } catch (e) {
+      etapa = 0;
+    }
+  }
 
-    raycaster.setFromCamera(ponteiro, camera);
+  function mostrarEtapa() {
+    const atual = sequencia[etapa];
+    if (!atual) return;
 
-    const atingidos = raycaster.intersectObjects(contas);
+    const titulo = $("oracaoAtual");
+    const contador = $("contadorRosario");
 
-    if (!atingidos.length) return;
+    if (titulo) {
+      titulo.textContent = atual.titulo;
+    }
 
-    const escolhida = atingidos[0].object;
+    if (contador) {
+      contador.textContent =
+        `${etapa + 1} de ${sequencia.length} · ${atual.local}`;
+    }
 
+    let texto = $("textoOracaoRosario");
+    if (!texto) {
+      texto = document.createElement("p");
+      texto.id = "textoOracaoRosario";
+      texto.className = "rosario-texto";
+      const controles = document.querySelector(".rosario-controles");
+      if (controles) controles.appendChild(texto);
+    }
+
+    if (texto) texto.textContent = atual.texto;
+
+    const botao = $("avancarRosario");
+    if (botao) {
+      botao.textContent =
+        etapa === sequencia.length - 1
+          ? "Concluir Rosário"
+          : "Próxima oração";
+    }
+
+    const voltar = $("voltarRosario");
+    if (voltar) voltar.disabled = etapa === 0;
+
+    destacarContaDaEtapa();
+    salvarProgresso();
+  }
+
+  function destacarContaDaEtapa() {
     contas.forEach(c => {
       c.material.emissive.setHex(0x000000);
       c.material.color.copy(c.userData.original);
+      c.scale.setScalar(1);
     });
 
-    escolhida.material.emissive.setHex(0x5c2614);
-    escolhida.material.color.setHex(0xd6a16c);
+    const atual = sequencia[etapa];
+    if (!atual || atual.contaIndex === null) return;
 
-    const oracao = document.getElementById("oracaoAtual");
-    const contador = document.getElementById("contadorRosario");
+    const conta = contas[atual.contaIndex];
+    if (!conta) return;
 
-    if (oracao) oracao.textContent = escolhida.name;
-    if (contador) contador.textContent = "Conta selecionada";
+    conta.material.emissive.setHex(0x57210e);
+    conta.material.color.setHex(0xe4b77a);
+    conta.scale.setScalar(1.16);
+    ultimaContaSelecionada = conta;
+  }
+
+  function avancar() {
+    if (etapa < sequencia.length - 1) {
+      etapa++;
+      mostrarEtapa();
+    } else {
+      const titulo = $("oracaoAtual");
+      const texto = $("textoOracaoRosario");
+      if (titulo) titulo.textContent = "Rosário concluído";
+      if (texto) texto.textContent =
+        "Que a Santíssima Virgem Maria nos conduza sempre a Jesus. Amém.";
+      localStorage.removeItem(STORAGE);
+    }
+  }
+
+  function voltar() {
+    if (etapa > 0) {
+      etapa--;
+      mostrarEtapa();
+    }
+  }
+
+  function selecionarObjeto(evento) {
+    const rect = renderer.domElement.getBoundingClientRect();
+
+    pointer.x = ((evento.clientX - rect.left) / rect.width) * 2 - 1;
+    pointer.y = -((evento.clientY - rect.top) / rect.height) * 2 + 1;
+
+    raycaster.setFromCamera(pointer, camera);
+    const encontrados = raycaster.intersectObjects(contas, false);
+
+    if (!encontrados.length) return;
+
+    const conta = encontrados[0].object;
+    const indice = contas.indexOf(conta);
+
+    const etapaCorrespondente = sequencia.findIndex(
+      item => item.contaIndex === indice
+    );
+
+    if (etapaCorrespondente >= 0) {
+      etapa = etapaCorrespondente;
+      mostrarEtapa();
+    } else {
+      conta.material.emissive.setHex(0x57210e);
+      conta.material.color.setHex(0xe4b77a);
+    }
   }
 
   function iniciarArraste(evento) {
+    if (evento.target.closest("button")) return;
+
     arrastando = true;
-    moveu = false;
+    movendo = false;
     inicioX = evento.clientX;
     inicioY = evento.clientY;
-    rotacaoInicial = rosario.rotation.y;
-    rotacaoXInicial = rosario.rotation.x;
+    ultimoX = evento.clientX;
+    ultimoY = evento.clientY;
+    rotY = rosario.rotation.y;
+    rotX = rosario.rotation.x;
+    velocidadeY = 0;
+    velocidadeX = 0;
+
     renderer.domElement.setPointerCapture(evento.pointerId);
   }
 
@@ -305,12 +625,18 @@
     const dx = evento.clientX - inicioX;
     const dy = evento.clientY - inicioY;
 
-    if (Math.abs(dx) + Math.abs(dy) > 5) moveu = true;
+    if (Math.abs(dx) + Math.abs(dy) > 5) movendo = true;
 
-    rosario.rotation.y = rotacaoInicial + dx * 0.008;
+    velocidadeY = (evento.clientX - ultimoX) * 0.0015;
+    velocidadeX = (evento.clientY - ultimoY) * 0.001;
+
+    ultimoX = evento.clientX;
+    ultimoY = evento.clientY;
+
+    rosario.rotation.y = rotY + dx * 0.006;
     rosario.rotation.x = Math.max(
-      -0.5,
-      Math.min(0.5, rotacaoXInicial + dy * 0.004)
+      -0.45,
+      Math.min(0.45, rotX + dy * 0.004)
     );
   }
 
@@ -318,17 +644,297 @@
     if (!arrastando) return;
     arrastando = false;
 
-    if (!moveu) selecionar(evento);
+    if (!movendo) selecionarObjeto(evento);
+  }
+
+  function zoom(diferenca) {
+    escalaZoom = THREE.MathUtils.clamp(
+      escalaZoom + diferenca,
+      0.65,
+      1.75
+    );
+
+    camera.position.z = 12.5 / escalaZoom;
+  }
+
+  function adicionarControles() {
+    const controles = document.querySelector(".rosario-controles");
+    if (!controles) return;
+
+    if (!$("voltarRosario")) {
+      const voltar = document.createElement("button");
+      voltar.id = "voltarRosario";
+      voltar.textContent = "Oração anterior";
+      voltar.type = "button";
+      controles.appendChild(voltar);
+      voltar.addEventListener("click", voltarOracao);
+    }
+
+    if (!$("zoomMenosRosario")) {
+      const menos = document.createElement("button");
+      menos.id = "zoomMenosRosario";
+      menos.textContent = "−";
+      menos.type = "button";
+      controles.appendChild(menos);
+      menos.addEventListener("click", () => zoom(-0.12));
+    }
+
+    if (!$("zoomMaisRosario")) {
+      const mais = document.createElement("button");
+      mais.id = "zoomMaisRosario";
+      mais.textContent = "+";
+      mais.type = "button";
+      controles.appendChild(mais);
+      mais.addEventListener("click", () => zoom(0.12));
+    }
+
+    if (!$("reiniciarRosario")) {
+      const reiniciar = document.createElement("button");
+      reiniciar.id = "reiniciarRosario";
+      reiniciar.textContent = "Recomeçar";
+      reiniciar.type = "button";
+      controles.appendChild(reiniciar);
+      reiniciar.addEventListener("click", () => {
+        etapa = 0;
+        mostrarEtapa();
+      });
+    }
+  }
+
+  function voltarOracao() {
+    voltar();
+  }
+
+  function adicionarEstilo() {
+    if ($("estiloRosarioMariano")) return;
+
+    const css = document.createElement("style");
+    css.id = "estiloRosarioMariano";
+    css.textContent = `
+      #telaRosario {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        overflow-y: auto;
+        background:
+          radial-gradient(ellipse at 50% 35%, #fffdf8 0%, #eee5d7 70%, #dfd1bd 100%);
+        padding: 22px;
+      }
+
+      #telaRosario .rosario-cabecalho {
+        text-align: center;
+        color: #542032;
+        margin: 0 auto 16px;
+      }
+
+      #telaRosario .rosario-cabecalho h2 {
+        font-family: Georgia, serif;
+        font-weight: 500;
+        letter-spacing: 2px;
+      }
+
+      #rosarioCena {
+        width: min(100%, 900px);
+        height: min(70vh, 700px);
+        min-height: 430px;
+        margin: 0 auto;
+        border: 1px solid rgba(151, 113, 62, .28);
+        border-radius: 22px;
+        overflow: hidden;
+        background:
+          radial-gradient(circle at 50% 45%, #fffdf8, #e9ddca);
+        box-shadow:
+          0 22px 65px rgba(58, 35, 26, .17),
+          inset 0 0 40px rgba(255,255,255,.7);
+        touch-action: none;
+        cursor: grab;
+      }
+
+      #rosarioCena:active { cursor: grabbing; }
+
+      #rosarioCena canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+        touch-action: none;
+      }
+
+      .rosario-controles {
+        width: min(100%, 760px);
+        margin: 18px auto 30px;
+        text-align: center;
+        color: #4a2b2c;
+      }
+
+      #oracaoAtual {
+        font-family: Georgia, serif;
+        font-size: 21px;
+        font-weight: 600;
+        color: #641d32;
+        margin: 8px 0;
+      }
+
+      #contadorRosario {
+        font-size: 13px;
+        letter-spacing: .5px;
+        color: #8c765b;
+      }
+
+      .rosario-texto {
+        max-width: 680px;
+        margin: 14px auto;
+        padding: 17px 22px;
+        border-left: 3px solid #c5a15b;
+        background: rgba(255,255,255,.55);
+        border-radius: 0 12px 12px 0;
+        font-family: Georgia, serif;
+        font-size: 16px;
+        line-height: 1.75;
+        color: #44352f;
+        text-align: left;
+      }
+
+      .rosario-controles button,
+      #telaRosario .rosario-cabecalho button {
+        border: 1px solid #c5a15b;
+        background: #641d32;
+        color: #fffaf1;
+        border-radius: 30px;
+        padding: 11px 20px;
+        margin: 5px;
+        font-size: 14px;
+        cursor: pointer;
+        transition: .2s ease;
+      }
+
+      .rosario-controles button:hover,
+      #telaRosario .rosario-cabecalho button:hover {
+        background: #421322;
+        transform: translateY(-2px);
+      }
+
+      .rosario-controles button:disabled {
+        opacity: .4;
+        cursor: not-allowed;
+      }
+
+      @media(max-width:600px) {
+        #telaRosario { padding: 12px; }
+        #rosarioCena { height: 55vh; min-height: 380px; }
+        .rosario-texto { font-size: 15px; padding: 13px; }
+        #oracaoAtual { font-size: 18px; }
+      }
+    `;
+    document.head.appendChild(css);
+  }
+
+  function redimensionar() {
+    if (!renderer || !camera) return;
+
+    const largura = cena.clientWidth || 700;
+    const altura = cena.clientHeight || 600;
+
+    renderer.setSize(largura, altura);
+    camera.aspect = largura / altura;
+    camera.updateProjectionMatrix();
+  }
+
+  function animar() {
+    frame = requestAnimationFrame(animar);
+
+    if (!arrastando && rosario) {
+      rosario.rotation.y += velocidadeY;
+      rosario.rotation.x += velocidadeX;
+      velocidadeY *= 0.94;
+      velocidadeX *= 0.94;
+
+      if (Math.abs(velocidadeY) < 0.00005) velocidadeY = 0;
+      if (Math.abs(velocidadeX) < 0.00005) velocidadeX = 0;
+    }
+
+    if (renderer && scene && camera) {
+      renderer.render(scene, camera);
+    }
+  }
+
+  function criarCena() {
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xf1e8da);
+
+    camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+    camera.position.set(0, -0.15, 12.5);
+
+    renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: false
+    });
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+
+    cena.innerHTML = "";
+    cena.appendChild(renderer.domElement);
+
+    scene.add(new THREE.HemisphereLight(0xfff5e5, 0x70503d, 2));
+
+    const luzPrincipal = new THREE.DirectionalLight(0xfff0d7, 3.2);
+    luzPrincipal.position.set(-4, 7, 9);
+    luzPrincipal.castShadow = true;
+    scene.add(luzPrincipal);
+
+    const luzDourada = new THREE.PointLight(0xd8b36b, 1.8);
+    luzDourada.position.set(4, -2, 5);
+    scene.add(luzDourada);
+
+    const luzFrontal = new THREE.PointLight(0xffffff, 1.2);
+    luzFrontal.position.set(0, 2, 8);
+    scene.add(luzFrontal);
+
+    rosario = new THREE.Group();
+    scene.add(rosario);
+
+    criarContasDoRosario();
+    criarMedalha();
+    criarHaste();
+
+    raycaster = new THREE.Raycaster();
+    pointer = new THREE.Vector2();
+
+    redimensionar();
+    animar();
+
+    renderer.domElement.addEventListener("wheel", evento => {
+      evento.preventDefault();
+      zoom(evento.deltaY > 0 ? -0.09 : 0.09);
+    }, { passive: false });
+
+    renderer.domElement.addEventListener("pointerdown", iniciarArraste);
+    renderer.domElement.addEventListener("pointermove", moverArraste);
+    renderer.domElement.addEventListener("pointerup", terminarArraste);
+    renderer.domElement.addEventListener("pointercancel", () => {
+      arrastando = false;
+    });
   }
 
   function abrirRosario() {
     tela.hidden = false;
+    adicionarEstilo();
+    adicionarControles();
 
-    if (!renderer) {
-      criarRosario();
+    if (!iniciado) {
+      criarCena();
+      sequencia = montarSequencia();
+      restaurarProgresso();
+      iniciado = true;
     } else {
       redimensionar();
     }
+
+    mostrarEtapa();
   }
 
   function fecharRosario() {
@@ -336,15 +942,9 @@
   }
 
   abrir.addEventListener("click", abrirRosario);
-  fechar.addEventListener("click", fecharRosario);
+  fechar?.addEventListener("click", fecharRosario);
+
+  $("avancarRosario")?.addEventListener("click", avancar);
 
   window.addEventListener("resize", redimensionar);
-
-  cena.addEventListener("pointerdown", iniciarArraste);
-  cena.addEventListener("pointermove", moverArraste);
-  cena.addEventListener("pointerup", terminarArraste);
-  cena.addEventListener("pointercancel", () => {
-    arrastando = false;
-  });
 })();
-
