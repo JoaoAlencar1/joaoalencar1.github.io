@@ -1,0 +1,196 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Atlas Eclesiástico | Dom João Alencar</title>
+  <script src="https://unpkg.com/globe.gl"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #100a0d;
+      color: #f7f4ee;
+      font-family: Georgia, serif;
+    }
+
+    header {
+      position: absolute;
+      z-index: 2;
+      top: 25px;
+      width: 100%;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    header p {
+      color: #c5a15b;
+      font: 11px Arial, sans-serif;
+      letter-spacing: 3px;
+    }
+
+    h1 { font-weight: normal; }
+
+    #globe-container {
+      position: absolute;
+      inset: 0;
+    }
+
+    .info {
+      display: none;
+      position: absolute;
+      z-index: 3;
+      right: 25px;
+      bottom: 60px;
+      width: 310px;
+      padding: 22px;
+      border: 1px solid #c5a15b;
+      border-radius: 12px;
+      background: #25151b;
+    }
+
+    .info.visible { display: block; }
+
+    .info h2 { font-size: 21px; }
+
+    .info p {
+      color: #d7c6bb;
+      font: 14px/1.6 Arial, sans-serif;
+    }
+
+    .close {
+      float: right;
+      border: 0;
+      color: white;
+      background: none;
+      font-size: 24px;
+      cursor: pointer;
+    }
+
+    .back {
+      position: absolute;
+      z-index: 4;
+      top: 20px;
+      left: 18px;
+      color: #c5a15b;
+      text-decoration: none;
+      font: 12px Arial, sans-serif;
+    }
+
+    .hint {
+      position: absolute;
+      bottom: 15px;
+      width: 100%;
+      text-align: center;
+      color: #c5a15b;
+      font: 11px Arial, sans-serif;
+      pointer-events: none;
+    }
+
+    @media(max-width:600px) {
+      header { top: 75px; }
+      .info {
+        left: 15px;
+        right: 15px;
+        bottom: 45px;
+        width: auto;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <a class="back" href="index.html">← Voltar ao site</a>
+
+  <header>
+    <p>DOM JOÃO ALENCAR · ATLAS DIGITAL</p>
+    <h1>Atlas Eclesiástico</h1>
+    <p>Explore as circunscrições eclesiásticas pelo mundo</p>
+  </header>
+
+  <main id="globe-container"></main>
+
+  <div class="info" id="info">
+    <button class="close" id="close">×</button>
+
+    <p>BRASIL · SÃO PAULO</p>
+    <h2>Arquidiocese Metropolitana de São Paulo</h2>
+
+    <p>
+      <strong>Dom José Luiz</strong><br>
+      Arcebispo metropolitano
+    </p>
+
+    <p>
+      <strong>Dom João Alencar</strong><br>
+      Bispo auxiliar
+    </p>
+  </div>
+
+  <div class="hint">
+    Arraste para girar · Aproxime com os dedos · Clique no marcador
+  </div>
+
+  <script>
+    const container = document.getElementById("globe-container");
+
+    const globe = Globe()(container)
+      .globeImageUrl(
+        "https://unpkg.com/three-globe/example/img/earth-night.jpg"
+      )
+      .backgroundColor("#100a0d")
+      .showAtmosphere(true)
+      .atmosphereColor("#c5a15b")
+      .atmosphereAltitude(0.18)
+      .pointsData([
+        {
+          name: "Arquidiocese Metropolitana de São Paulo",
+          lat: -23.5505,
+          lng: -46.6333
+        }
+      ])
+      .pointLat(d => d.lat)
+      .pointLng(d => d.lng)
+      .pointColor(() => "#e0bd72")
+      .pointRadius(0.55)
+      .pointAltitude(0.03)
+      .pointLabel(d => d.name)
+      .onPointClick(d => {
+        globe.pointOfView(
+          { lat: d.lat, lng: d.lng, altitude: 0.75 },
+          1200
+        );
+
+        document.getElementById("info")
+          .classList.add("visible");
+      });
+
+    function resizeGlobe() {
+      globe.width(container.clientWidth);
+      globe.height(container.clientHeight);
+    }
+
+    window.addEventListener("resize", resizeGlobe);
+    resizeGlobe();
+
+    globe.pointOfView(
+      { lat: -12, lng: -48, altitude: 2.25 },
+      0
+    );
+
+    globe.controls().autoRotate = true;
+    globe.controls().autoRotateSpeed = 0.35;
+
+    document.getElementById("close").onclick = () => {
+      document.getElementById("info")
+        .classList.remove("visible");
+    };
+  </script>
+
+</body>
+</html>
