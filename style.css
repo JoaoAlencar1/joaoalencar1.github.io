@@ -152,8 +152,12 @@ body[data-theme="dark"] dialog p {
   color: #c4b7b2;
 }
 
+
 body[data-theme="dark"] .close-modal {
-  color: var(--gold);body[data-theme="dark"] .dicastery-section {
+  color: var(--gold);
+}
+
+body[data-theme="dark"] .dicastery-section {
   background: #4b2432;
 }
 
@@ -161,7 +165,7 @@ body[data-theme="dark"] .button-burgundy {
   background: #641d32;
   color: #fff;
 }
-}
+
 /* =====================================
    SISTEMA DE PESQUISA INSTITUCIONAL
    ===================================== */
