@@ -359,18 +359,19 @@ body[data-theme="dark"] .hero {
 /* IMAGENS DE ENTRADA — CELULAR */
 @media (max-width: 600px) {
 
-  body[data-theme="light"] .hero {
-    background-image: url("assets/entrada-mobile-claro.webp.png") !important;
+  .hero {
+    min-height: 600px;
     background-size: cover;
     background-position: center center;
     background-repeat: no-repeat;
   }
 
+  body[data-theme="light"] .hero {
+    background-image: url("assets/entrada-mobile-claro.webp.png") !important;
+  }
+
   body[data-theme="dark"] .hero {
     background-image: url("assets/entrada-mobile-escuro.webp.png") !important;
-    background-size: cover;
-    background-position: center center;
-    background-repeat: no-repeat;
   }
 
 }
