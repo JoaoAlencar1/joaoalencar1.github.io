@@ -51,7 +51,7 @@ document.getElementById('calendarButton').addEventListener('click', () => {
 });
 
 document.getElementById('contactButton').addEventListener('click', () => {
-  alert('O canal de contato ainda precisa ser configurado. Edite o botão no arquivo script.js para inserir seu e-mail ou link oficial.');
+  window.open('https://www.instagram.com/dom.joaoalencar/', '_blank');
 });
 
 // Atualiza o destaque da navegação conforme a seção visível.
