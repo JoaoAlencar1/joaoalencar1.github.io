@@ -109,3 +109,110 @@ themeToggle.addEventListener('click', () => {
   // Guarda a escolha para a próxima visita.
   localStorage.setItem('domJoaoTheme', newTheme);
 });
+
+/* =====================================
+   PESQUISA INTERNA DO SITE
+   ===================================== */
+
+const searchToggle = document.getElementById('searchToggle');
+const searchPanel = document.getElementById('searchPanel');
+const searchInput = document.getElementById('siteSearchInput');
+const searchForm = document.getElementById('siteSearchForm');
+const searchResults = document.getElementById('searchResults');
+const closeSearch = document.getElementById('closeSearch');
+
+// Abre e fecha a pesquisa.
+searchToggle.addEventListener('click', () => {
+  searchPanel.hidden = !searchPanel.hidden;
+
+  if (!searchPanel.hidden) {
+    searchInput.focus();
+  }
+});
+
+// Fecha a pesquisa.
+closeSearch.addEventListener('click', () => {
+  searchPanel.hidden = true;
+  searchInput.value = '';
+  searchResults.innerHTML = '';
+});
+
+// Remove acentos para facilitar as pesquisas.
+function normalizeSearch(text) {
+  return text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+}
+
+// Realiza a pesquisa.
+searchForm.addEventListener('submit', event => {
+  event.preventDefault();
+
+  const query = normalizeSearch(searchInput.value.trim());
+
+  searchResults.innerHTML = '';
+
+  if (query.length < 2) {
+    searchResults.textContent =
+      'Digite pelo menos duas letras para pesquisar.';
+    return;
+  }
+
+  const sections = document.querySelectorAll('main section[id]');
+  const terms = query.split(/\s+/);
+
+  const matches = [];
+
+  sections.forEach(section => {
+    const content = normalizeSearch(section.innerText);
+
+    const matchingTerms = terms.filter(term =>
+      content.includes(term)
+    );
+
+    if (matchingTerms.length === terms.length) {
+      const heading = section.querySelector('h1, h2, h3');
+
+      matches.push({
+        id: section.id,
+        title: heading ? heading.innerText : section.id,
+        content: section.innerText.replace(/\s+/g, ' ').trim()
+      });
+    }
+  });
+
+  if (matches.length === 0) {
+    searchResults.textContent =
+      'Nenhum resultado encontrado. Tente outras palavras.';
+    return;
+  }
+
+  const resultTitle = document.createElement('p');
+  resultTitle.textContent =
+    matches.length + ' resultado(s) encontrado(s):';
+
+  searchResults.appendChild(resultTitle);
+
+  matches.forEach(match => {
+    const link = document.createElement('a');
+    link.className = 'search-result';
+    link.href = '#' + match.id;
+
+    const title = document.createElement('strong');
+    title.textContent = match.title;
+
+    const description = document.createElement('small');
+    description.textContent =
+      match.content.substring(0, 150) + '...';
+
+    link.appendChild(title);
+    link.appendChild(description);
+
+    link.addEventListener('click', () => {
+      searchPanel.hidden = true;
+    });
+
+    searchResults.appendChild(link);
+  });
+});
