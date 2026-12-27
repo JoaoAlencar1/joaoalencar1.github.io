@@ -167,14 +167,107 @@
       .pointAltitude(0.03)
       .pointLabel(d => d.name)
       .onPointClick(d => {
-        globe.pointOfView(
-          { lat: d.lat, lng: d.lng, altitude: 0.75 },
-          1200
-        );
+  const fichas = {
+    "Diocese de Paris": {
+      pais: "FRANÇA",
+      titular: "Dom Márcio Junior",
+      cargo: "Bispo diocesano",
+      auxiliar: "Dom José Leandro",
+      cargoAuxiliar: "Bispo auxiliar"
+    },
+    "Diocese de Leiria-Fátima": {
+      pais: "PORTUGAL",
+      titular: "Dom Matheus Silva",
+      cargo: "Bispo diocesano",
+      auxiliar: "Vacante",
+      cargoAuxiliar: "Bispo auxiliar"
+    },
+    "Diocese de Nova York": {
+      pais: "ESTADOS UNIDOS",
+      titular: "Dom Gustavo Moreira",
+      cargo: "Bispo diocesano",
+      auxiliar: "Vacante",
+      cargoAuxiliar: "Bispo auxiliar"
+    },
+    "Arquidiocese de Mariana": {
+      pais: "BRASIL · MINAS GERAIS",
+      titular: "Dom Rafael Souza",
+      cargo: "Arcebispo metropolitano",
+      auxiliar: "Dom Arthur Costa",
+      cargoAuxiliar: "Bispo auxiliar"
+    },
+    "Arquidiocese de Aparecida": {
+      pais: "BRASIL · SÃO PAULO",
+      titular: "Dom Miguel Cardeal Wandermurem",
+      cargo: "Arcebispo metropolitano",
+      auxiliar: "Dom Anthonny Rafael",
+      cargoAuxiliar: "Bispo auxiliar"
+    },
+    "Arquidiocese de Brasília": {
+      pais: "BRASIL · DISTRITO FEDERAL",
+      titular: "Dom Vitor Bernardo",
+      cargo: "Arcebispo metropolitano",
+      auxiliar: "Vacante",
+      cargoAuxiliar: "Bispo auxiliar"
+    },
+    "Arquidiocese de São João Del Crepper": {
+      pais: "BRASIL · MINAS GERAIS",
+      titular: "Dom Augusto Menezes",
+      cargo: "Arcebispo primaz",
+      auxiliar: "Dom Jean Lucca",
+      cargoAuxiliar: "Bispo auxiliar"
+    },
+    "Arquidiocese Metropolitana de São Paulo": {
+      pais: "BRASIL · SÃO PAULO",
+      titular: "Dom José Luiz",
+      cargo: "Arcebispo metropolitano",
+      auxiliar: "Dom João Alencar",
+      cargoAuxiliar: "Bispo auxiliar"
+    },
+    "Diocese de Salvador": {
+      pais: "BRASIL · BAHIA",
+      titular: "Dom Samuel Henrique Cardeal dos Santos",
+      cargo: "Bispo diocesano",
+      auxiliar: "Dom Lucas Tristan",
+      cargoAuxiliar: "Bispo auxiliar"
+    },
+    "Prelazia do Rio de Janeiro": {
+      pais: "BRASIL · RIO DE JANEIRO",
+      titular: "Dom Danilo Souza",
+      cargo: "Bispo prelado",
+      auxiliar: "Dom Matheus Siqueira",
+      cargoAuxiliar: "Bispo auxiliar"
+    },
+    "Diocese de Roma": {
+      pais: "VATICANO",
+      titular: "Papa Inocêncio II",
+      cargo: "Bispo diocesano",
+      auxiliar: "Dom Gláucio Sampaio",
+      cargoAuxiliar: "Bispo auxiliar",
+      vigario: "Dom Emanuel Cardeal Gomes"
+    }
+  };
 
-        document.getElementById("info")
-          .classList.add("visible");
-      });
+  const ficha = fichas[d.name];
+
+  if (!ficha) return;
+
+  globe.pointOfView(
+    { lat: d.lat, lng: d.lng, altitude: 0.75 },
+    1200
+  );
+
+  document.getElementById("info").innerHTML = `
+    <button class="close" id="close">×</button>
+    <p>${ficha.pais}</p>
+    <h2>${d.name}</h2>
+    <p><strong>${ficha.titular}</strong><br>${ficha.cargo}</p>
+    ${ficha.vigario ? `<p><strong>${ficha.vigario}</strong><br>Vigário-geral</p>` : ""}
+    <p><strong>${ficha.auxiliar}</strong><br>${ficha.cargoAuxiliar}</p>
+  `;
+
+  document.getElementById("info").classList.add("visible");
+});
 
     function resizeGlobe() {
       globe.width(container.clientWidth);
@@ -192,10 +285,12 @@
     globe.controls().autoRotate = true;
     globe.controls().autoRotateSpeed = 0.35;
 
-    document.getElementById("close").onclick = () => {
-      document.getElementById("info")
-        .classList.remove("visible");
-    };
+    document.getElementById("info").addEventListener("click", event => {
+  if (event.target.id === "close") {
+    document.getElementById("info")
+      .classList.remove("visible");
+  }
+});
   </script>
 
 </body>
