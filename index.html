@@ -35,7 +35,24 @@
       <a href="#contato" class="nav-link">Contato</a>
     </nav>
   </header>
-
+<!-- SISTEMA DE PESQUISA -->
+<section class="search-panel" id="searchPanel" hidden>
+  <form id="siteSearchForm" class="search-form">
+    <span aria-hidden="true">⌕</span>
+    <input
+      type="search"
+      id="siteSearchInput"
+      placeholder="O que você está procurando?"
+      autocomplete="off"
+      aria-label="Pesquisar no site"
+    >
+    <button type="submit">BUSCAR</button>
+    <button type="button" id="closeSearch" aria-label="Fechar pesquisa">×</button>
+  </form>
+  <div id="searchResults" class="search-results" aria-live="polite">
+    <p>Pesquise por biografia, episcopado, Dicastério, agenda...</p>
+  </div>
+</section>
   <main>
     <section class="hero" id="inicio">
       <div class="hero-shade"></div>
