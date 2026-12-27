@@ -1,0 +1,262 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#24151a">
+  <title>Capela | Dom João Alencar</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #171014;
+      color: #f7f1e7;
+      font-family: Georgia, serif;
+    }
+
+    header {
+      height: 75px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 35px;
+      border-bottom: 1px solid #6f5635;
+      background: #24151a;
+    }
+
+    .brand {
+      color: #d3b477;
+      font-size: 13px;
+      letter-spacing: 3px;
+    }
+
+    .back {
+      color: #d3b477;
+      text-decoration: none;
+      font: 12px Arial, sans-serif;
+    }
+
+    .intro {
+      text-align: center;
+      padding: 30px 15px 20px;
+    }
+
+    .intro p {
+      color: #c5a15b;
+      font: 10px Arial, sans-serif;
+      letter-spacing: 4px;
+    }
+
+    .intro h1 {
+      font-weight: normal;
+      font-size: 30px;
+      margin: 10px 0;
+    }
+
+    .chapel {
+      max-width: 1250px;
+      margin: 0 auto;
+      padding: 10px 25px 35px;
+      display: grid;
+      grid-template-columns: 190px 1fr 190px;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .side {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .side-title {
+      color: #c5a15b;
+      font: 10px Arial, sans-serif;
+      letter-spacing: 2px;
+      margin-bottom: 5px;
+    }
+
+    .item {
+      width: 100%;
+      padding: 17px 12px;
+      background: #291a20;
+      color: #f7f1e7;
+      border: 1px solid #735b3a;
+      border-radius: 7px;
+      text-align: left;
+      cursor: pointer;
+      font: 15px Georgia, serif;
+      transition: .25s;
+    }
+
+    .item:hover {
+      background: #49303a;
+      border-color: #d3b477;
+      transform: translateY(-2px);
+    }
+
+    .item small {
+      display: block;
+      margin-top: 6px;
+      color: #c5a15b;
+      font: 10px Arial, sans-serif;
+    }
+
+    .altar {
+      min-height: 480px;
+      border: 1px solid #80613d;
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      background:
+        linear-gradient(to bottom, rgba(20,10,12,.05), rgba(20,10,12,.55)),
+        url("https://images.unsplash.com/photo-1438032005730-c779502df39b?auto=format&fit=crop&w=1400&q=85")
+        center 50% / cover no-repeat;
+    }
+
+    .altar-label {
+      width: 100%;
+      padding: 25px 10px;
+      text-align: center;
+      background: linear-gradient(transparent, rgba(20,10,12,.9));
+    }
+
+    .altar-label p {
+      color: #d3b477;
+      font: 10px Arial, sans-serif;
+      letter-spacing: 3px;
+    }
+
+    .altar-label h2 {
+      font-weight: normal;
+      font-size: 24px;
+      margin: 8px 0;
+    }
+
+    footer {
+      text-align: center;
+      padding: 15px;
+      color: #a99783;
+      font: 11px Arial, sans-serif;
+      letter-spacing: 1px;
+    }
+
+    @media(max-width: 850px) {
+      .chapel {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .altar {
+        grid-column: 1 / -1;
+        grid-row: 1;
+        min-height: 420px;
+      }
+
+      .side {
+        grid-row: 2;
+      }
+    }
+
+    @media(max-width: 520px) {
+      header {
+        padding: 0 15px;
+      }
+
+      .brand {
+        font-size: 10px;
+        letter-spacing: 1px;
+      }
+
+      .intro h1 {
+        font-size: 25px;
+      }
+
+      .chapel {
+        padding: 10px 12px 25px;
+        gap: 10px;
+      }
+
+      .altar {
+        min-height: 330px;
+      }
+
+      .item {
+        padding: 13px 9px;
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="brand">DOM JOÃO ALENCAR</div>
+    <a class="back" href="index.html">← Voltar ao site</a>
+  </header>
+
+  <section class="intro">
+    <p>ESPAÇO DE ORAÇÃO E FORMAÇÃO</p>
+    <h1>Capela Católica Romana</h1>
+    <p>Um espaço de encontro com Deus</p>
+  </section>
+
+  <main class="chapel">
+
+    <aside class="side">
+      <div class="side-title">PALAVRA DE DEUS</div>
+
+      <button class="item">
+        Liturgia diária
+        <small>Leituras e Evangelho</small>
+      </button>
+
+      <button class="item">
+        Catecismo
+        <small>Doutrina da Igreja</small>
+      </button>
+    </aside>
+
+    <section class="altar">
+      <div class="altar-label">
+        <p>AD MAIOREM DEI GLORIAM</p>
+        <h2>Permanecei no meu amor</h2>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="side-title">ORAÇÃO E MEDITAÇÃO</div>
+
+      <button class="item">
+        Santo Rosário
+        <small>Contemplar os mistérios de Cristo</small>
+      </button>
+
+      <button class="item">
+        Angelus
+        <small>Meditação da Encarnação</small>
+      </button>
+
+      <button class="item">
+        Calendário
+        <small>Liturgia de outros dias</small>
+      </button>
+    </aside>
+
+  </main>
+
+  <footer>
+    CARITATE IN SIMPLICITATE
+  </footer>
+
+</body>
+</html>
