@@ -347,22 +347,15 @@ body[data-theme="dark"] #closeSearch {
 body[data-theme="dark"] .hero {
   background-image: url("assets/entrada-escuro.webp.png") !important;
 }
-/* Ajuste da entrada em dispositivos móveis */
-@media (max-width: 600px) {
-  .hero {
-    background-size: auto 100%;
-    background-position: 55% center;
-    background-repeat: no-repeat;
-    min-height: 600px;
-  }
-}
+
 /* IMAGENS DE ENTRADA — CELULAR */
 @media (max-width: 600px) {
 
   .hero {
-    min-height: 600px;
-    background-size: cover;
-    background-position: center center;
+    height: calc(100vw * 16 / 9);
+    min-height: 0;
+    background-size: 100% 100%;
+    background-position: center;
     background-repeat: no-repeat;
   }
 
