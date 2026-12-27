@@ -1,0 +1,291 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#641D32">
+  <title>Brasão Episcopal | Dom João Alencar</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #28151d;
+      color: #f5eee8;
+      font-family: Georgia, serif;
+    }
+
+    header {
+      padding: 24px;
+      text-align: center;
+      border-bottom: 1px solid #c5a15b66;
+      background: #641D32;
+    }
+
+    header h1 {
+      color: #C5A15B;
+      font-size: clamp(22px, 4vw, 34px);
+      letter-spacing: 2px;
+    }
+
+    header p {
+      margin-top: 9px;
+      font-size: 11px;
+      letter-spacing: 3px;
+    }
+
+    .back {
+      display: inline-block;
+      margin-top: 18px;
+      color: #f5eee8;
+      font: 13px Arial, sans-serif;
+      text-decoration: none;
+    }
+
+    main {
+      max-width: 1000px;
+      margin: auto;
+      padding: 55px 20px;
+      text-align: center;
+    }
+
+    .intro {
+      margin-bottom: 30px;
+    }
+
+    .intro h2 {
+      color: #C5A15B;
+      font-size: 25px;
+      margin-bottom: 12px;
+    }
+
+    .intro p {
+      color: #d7c8c0;
+      font: 14px/1.7 Arial, sans-serif;
+    }
+
+    .viewer {
+      position: relative;
+      max-width: 650px;
+      height: 480px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 1px solid #C5A15B66;
+      border-radius: 16px;
+      background:
+        radial-gradient(ellipse, #784052 0%, #351b27 65%, #211219 100%);
+      perspective: 1000px;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .viewer:active {
+      cursor: grabbing;
+    }
+
+    .coat {
+      width: 75%;
+      max-width: 380px;
+      max-height: 85%;
+      object-fit: contain;
+      filter: drop-shadow(0 25px 20px #0008);
+      transform-style: preserve-3d;
+      user-select: none;
+      pointer-events: none;
+      transition: transform .08s linear;
+    }
+
+    .instructions {
+      margin: 18px 0;
+      color: #d7c8c0;
+      font: 12px Arial, sans-serif;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .controls button {
+      padding: 12px 17px;
+      border: 1px solid #C5A15B;
+      border-radius: 6px;
+      background: transparent;
+      color: #C5A15B;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .controls button:hover {
+      background: #C5A15B;
+      color: #28151d;
+    }
+
+    .zoom-value {
+      margin-top: 14px;
+      color: #d7c8c0;
+      font: 12px Arial, sans-serif;
+    }
+
+    footer {
+      padding: 30px;
+      text-align: center;
+      border-top: 1px solid #c5a15b44;
+      color: #c5a15b;
+      font-size: 12px;
+      letter-spacing: 2px;
+    }
+
+    @media (max-width: 600px) {
+      main {
+        padding: 35px 14px;
+      }
+
+      .viewer {
+        height: 390px;
+      }
+
+      .coat {
+        width: 85%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>DOM JOÃO ALENCAR</h1>
+    <p>CARITATE IN SIMPLICITATE</p>
+    <a class="back" href="index.html">← VOLTAR AO SITE PRINCIPAL</a>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h2>Brasão Episcopal</h2>
+      <p>
+        Explore os elementos heráldicos do brasão.
+        Utilize o mouse ou o toque para movimentar a imagem.
+      </p>
+    </section>
+
+    <div class="viewer" id="viewer">
+      <img
+        src="assets/brasao.webp"
+        alt="Brasão episcopal de Dom João Alencar"
+        class="coat"
+        id="coat"
+        draggable="false"
+      >
+    </div>
+
+    <p class="instructions">
+      Arraste para girar • Use os controles para aproximar e afastar
+    </p>
+
+    <div class="controls">
+      <button id="left">↶ Girar esquerda</button>
+      <button id="right">↷ Girar direita</button>
+      <button id="zoomIn">＋ Aproximar</button>
+      <button id="zoomOut">－ Afastar</button>
+      <button id="reset">⟲ Reiniciar</button>
+    </div>
+
+    <p class="zoom-value" id="zoomValue">Zoom: 100%</p>
+  </main>
+
+  <footer>
+    CARITATE IN SIMPLICITATE
+  </footer>
+
+  <script>
+    const coat = document.getElementById('coat');
+    const viewer = document.getElementById('viewer');
+    const zoomValue = document.getElementById('zoomValue');
+
+    let rotationY = 0;
+    let rotationX = 0;
+    let zoom = 1;
+
+    function update() {
+      coat.style.transform =
+        `rotateX(${rotationX}deg) rotateY(${rotationY}deg) scale(${zoom})`;
+
+      zoomValue.textContent =
+        `Zoom: ${Math.round(zoom * 100)}%`;
+    }
+
+    document.getElementById('left').onclick = () => {
+      rotationY -= 15;
+      update();
+    };
+
+    document.getElementById('right').onclick = () => {
+      rotationY += 15;
+      update();
+    };
+
+    document.getElementById('zoomIn').onclick = () => {
+      zoom = Math.min(zoom + 0.1, 2);
+      update();
+    };
+
+    document.getElementById('zoomOut').onclick = () => {
+      zoom = Math.max(zoom - 0.1, 0.6);
+      update();
+    };
+
+    document.getElementById('reset').onclick = () => {
+      rotationY = 0;
+      rotationX = 0;
+      zoom = 1;
+      update();
+    };
+
+    let dragging = false;
+    let lastX = 0;
+    let lastY = 0;
+
+    viewer.addEventListener('pointerdown', event => {
+      dragging = true;
+      lastX = event.clientX;
+      lastY = event.clientY;
+      viewer.setPointerCapture(event.pointerId);
+    });
+
+    viewer.addEventListener('pointermove', event => {
+      if (!dragging) return;
+
+      rotationY += (event.clientX - lastX) * 0.7;
+      rotationX -= (event.clientY - lastY) * 0.5;
+
+      rotationX = Math.max(-35, Math.min(35, rotationX));
+
+      lastX = event.clientX;
+      lastY = event.clientY;
+      update();
+    });
+
+    viewer.addEventListener('pointerup', () => {
+      dragging = false;
+    });
+
+    viewer.addEventListener('pointercancel', () => {
+      dragging = false;
+    });
+  </script>
+
+</body>
+</html>
