@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#641d32">
+  <meta name="description" content="Página episcopal de Dom João Alencar — Caritate in Simplicitate.">
+  <title>Dom João Alencar | Caritate in Simplicitate</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="topline"></div>
+  <header class="site-header">
+    <a class="identity" href="#inicio" aria-label="Página inicial">
+      <img src="assets/brasao.webp" alt="Brasão episcopal de Dom João Alencar">
+      <span><strong>DOM JOÃO ALENCAR</strong><small>CARITATE IN SIMPLICITATE</small></span>
+    </a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false">☰</button>
+    <nav class="main-nav" id="mainNav" aria-label="Navegação principal">
+      <a href="#inicio" class="nav-link active">Início</a>
+      <a href="#episcopado" class="nav-link">O Episcopado</a>
+      <a href="#dicasterio" class="nav-link">O Dicastério</a>
+      <a href="#magisterio" class="nav-link">Magistério</a>
+      <a href="#agenda" class="nav-link">Agenda</a>
+      <a href="#contato" class="nav-link">Contato</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio">
+      <div class="hero-shade"></div>
+      <div class="hero-content">
+        <p class="eyebrow">MINISTÉRIO EPISCOPAL</p>
+        <h1>Servir à Igreja,<br><em>amar o seu povo.</em></h1>
+        <p class="hero-copy">“Caritate in Simplicitate” — na caridade e na simplicidade, caminhar com o povo de Deus.</p>
+        <a class="button button-gold" href="#episcopado">Conheça o episcopado <span>→</span></a>
+      </div>
+      <div class="hero-crest"><img src="assets/brasao.webp" alt="Brasão episcopal"></div>
+    </section>
+
+    <section class="intro section-wrap">
+      <div class="portrait-frame"><img src="assets/dom-joao.webp" alt="Retrato em estilo Minecraft de Dom João Alencar"></div>
+      <div class="intro-text">
+        <p class="eyebrow burgundy">UMA SAUDAÇÃO</p>
+        <h2>“A caridade seja o<br><em>caminho do nosso serviço.”</em></h2>
+        <p>Seja bem-vindo a este espaço dedicado ao ministério episcopal, à vida da Igreja e ao serviço pastoral. Que estas páginas sejam um lugar de encontro, informação e comunhão.</p>
+        <p class="signature">Dom João Alencar</p>
+        <a class="text-link" href="#episcopado">Conheça minha trajetória <span>→</span></a>
+      </div>
+    </section>
+
+    <section class="feature-band">
+      <div class="section-wrap feature-grid">
+        <div class="feature-image"><img src="assets/missa.webp" alt="Celebração da Santa Missa em ambiente litúrgico"></div>
+        <div class="feature-copy">
+          <p class="eyebrow gold">VIDA DA IGREJA</p>
+          <h2>A fé celebrada<br><em>em comunidade.</em></h2>
+          <p>A liturgia é fonte e ápice da vida cristã. Neste espaço, acompanhe registros, notícias e momentos significativos da caminhada eclesial.</p>
+          <a class="button button-outline" href="#agenda">Ver agenda e celebrações</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-wrap cards-section" id="episcopado">
+      <div class="section-heading">
+        <p class="eyebrow burgundy">VOCAÇÃO E MISSÃO</p>
+        <h2>O ministério <em>episcopal</em></h2>
+        <p>Conheça a missão do bispo e o lema que inspira este caminho de serviço.</p>
+      </div>
+      <div class="two-cards">
+        <article class="info-card">
+          <span class="card-number">01</span><h3>O Episcopado</h3>
+          <p>O bispo é chamado a ensinar, santificar e governar a porção do povo de Deus que lhe é confiada, em comunhão com a Igreja.</p>
+          <button class="card-action" data-open="episcopadoModal">Saiba mais <span>→</span></button>
+        </article>
+        <article class="info-card">
+          <span class="card-number">02</span><h3>Caritate in Simplicitate</h3>
+          <p>“Na caridade e na simplicidade”: um lema que recorda que a autoridade na Igreja deve ser vivida como serviço.</p>
+          <button class="card-action" data-open="lemaModal">Conheça o lema <span>→</span></button>
+        </article>
+      </div>
+    </section>
+
+    <section class="dicastery-section" id="dicasterio">
+      <div class="section-wrap dicastery-grid">
+        <div>
+          <p class="eyebrow gold">SERVIÇO À IGREJA UNIVERSAL</p>
+          <h2>Dicastério para os Leigos,<br><em>a Família e a Vida</em></h2>
+          <p>O Dicastério acompanha e promove o apostolado dos fiéis leigos, a vocação e a missão da família e a defesa e valorização da vida humana.</p>
+          <p>Como prefeito no contexto do apostolado, este espaço apresenta a missão, as iniciativas e os temas ligados ao trabalho do Dicastério.</p>
+          <button class="button button-gold" data-open="dicasterioModal">Conheça o Dicastério <span>→</span></button>
+        </div>
+        <div class="dicastery-seal">
+          <img src="assets/brasao.webp" alt="Brasão episcopal">
+          <span>LEIGOS · FAMÍLIA · VIDA</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-wrap magisterium-section" id="magisterio">
+      <div class="section-heading">
+        <p class="eyebrow burgundy">ENSINAR E ORIENTAR</p>
+        <h2>Do <em>Magistério</em></h2>
+        <p>Textos, reflexões e comunicações para a vida e a missão eclesial.</p>
+      </div>
+      <div class="document-grid">
+        <button class="document-card" data-open="cartaModal"><span class="doc-icon">✦</span><strong>Cartas pastorais</strong><small>Mensagens e orientações</small><span class="doc-arrow">↗</span></button>
+        <button class="document-card" data-open="homiliaModal"><span class="doc-icon">✦</span><strong>Homilias</strong><small>Reflexões sobre a Palavra</small><span class="doc-arrow">↗</span></button>
+        <button class="document-card" data-open="decretoModal"><span class="doc-icon">✦</span><strong>Decretos e comunicados</strong><small>Atos e informações oficiais</small><span class="doc-arrow">↗</span></button>
+      </div>
+      <p class="note">Os espaços de documentos estão preparados para receber publicações futuras.</p>
+    </section>
+
+    <section class="agenda-section" id="agenda">
+      <div class="section-wrap agenda-inner">
+        <div class="section-heading align-left">
+          <p class="eyebrow gold">CAMINHADA PASTORAL</p>
+          <h2>Agenda de <em>celebrações</em></h2>
+          <p>Consulte os próximos compromissos e momentos celebrativos.</p>
+        </div>
+        <div class="agenda-list" id="agendaList">
+          <article class="agenda-item"><div class="date"><strong>28</strong><span>DEZ</span></div><div><h3>Santa Missa</h3><p>Horário e local a confirmar</p></div><span class="agenda-tag">Celebração</span></article>
+          <article class="agenda-item"><div class="date"><strong>01</strong><span>JAN</span></div><div><h3>Solenidade de Santa Maria, Mãe de Deus</h3><p>Horário e local a confirmar</p></div><span class="agenda-tag">Solenidade</span></article>
+        </div>
+        <button class="button button-outline" id="calendarButton">Adicionar lembrete no calendário</button>
+      </div>
+    </section>
+
+    <section class="contact-section section-wrap" id="contato">
+      <div>
+        <p class="eyebrow burgundy">COMUNICAÇÃO</p>
+        <h2>Entre em <em>contato</em></h2>
+        <p>Para mensagens, solicitações ou assuntos relacionados ao apostolado, utilize o canal de contato abaixo.</p>
+      </div>
+      <div class="contact-panel">
+        <p><strong>Secretaria / Comunicação</strong></p>
+        <p>Este espaço pode receber um endereço de e-mail ou link oficial de contato.</p>
+        <button class="button button-burgundy" id="contactButton">Enviar mensagem <span>→</span></button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <img src="assets/brasao.webp" alt="" class="footer-crest">
+    <p class="footer-name">DOM JOÃO ALENCAR</p>
+    <p class="footer-motto">CARITATE IN SIMPLICITATE</p>
+    <div class="footer-line"></div>
+    <p class="copyright">Página institucional do apostolado · <span id="year"></span></p>
+    <a href="#inicio" class="back-top">Voltar ao início ↑</a>
+  </footer>
+
+  <dialog id="episcopadoModal"><div class="modal-head"><span>O EPISCOPADO</span><button class="close-modal" aria-label="Fechar">×</button></div><h2>Um ministério de serviço</h2><p>Na Igreja Católica, o bispo recebe a plenitude do sacramento da Ordem e é chamado a exercer o tríplice múnus de ensinar, santificar e governar. Seu ministério é vivido em comunhão com o Santo Padre e com todo o colégio episcopal.</p><p><em>Este texto pode ser personalizado com sua biografia, nomeação, ordenação e atividades pastorais.</em></p></dialog>
+  <dialog id="lemaModal"><div class="modal-head"><span>LEMA EPISCOPAL</span><button class="close-modal" aria-label="Fechar">×</button></div><h2>Caritate in Simplicitate</h2><p>“Na caridade e na simplicidade.” O lema recorda que o serviço eclesial encontra sua medida no amor cristão, vivido com humildade, proximidade e espírito de comunhão.</p></dialog>
+  <dialog id="dicasterioModal"><div class="modal-head"><span>O DICASTÉRIO</span><button class="close-modal" aria-label="Fechar">×</button></div><h2>Leigos, Família e Vida</h2><p>O Dicastério para os Leigos, a Família e a Vida é um organismo da Cúria Romana dedicado a promover a vida e a missão dos fiéis leigos, acompanhar a pastoral familiar e incentivar a valorização da vida humana.</p><p>Entre seus campos de atenção estão o apostolado dos leigos, a preparação para o matrimônio, o acompanhamento das famílias, a pastoral da vida e a participação dos fiéis na missão evangelizadora.</p><p><em>Conteúdo institucional apresentado no contexto ficcional do apostolado Sancta Sé do Minecraft.</em></p></dialog>
+  <dialog id="cartaModal"><div class="modal-head"><span>MAGISTÉRIO</span><button class="close-modal" aria-label="Fechar">×</button></div><h2>Cartas pastorais</h2><p>Área reservada para cartas pastorais, mensagens e orientações. Novos documentos poderão ser publicados aqui.</p></dialog>
+  <dialog id="homiliaModal"><div class="modal-head"><span>MAGISTÉRIO</span><button class="close-modal" aria-label="Fechar">×</button></div><h2>Homilias</h2><p>Área reservada para homilias, reflexões bíblicas e meditações litúrgicas.</p></dialog>
+  <dialog id="decretoModal"><div class="modal-head"><span>MAGISTÉRIO</span><button class="close-modal" aria-label="Fechar">×</button></div><h2>Decretos e comunicados</h2><p>Área reservada para atos, comunicados e documentos oficiais do apostolado.</p></dialog>
+
+  <script src="script.js"></script>
+</body>
+</html>

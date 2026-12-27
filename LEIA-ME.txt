@@ -1,0 +1,20 @@
+SITE EPISCOPAL — DOM JOÃO ALENCAR
+
+Como visualizar:
+1. Extraia o arquivo ZIP para uma pasta.
+2. Abra index.html no navegador.
+3. Mantenha a pasta assets junto dos arquivos HTML, CSS e JavaScript.
+
+Arquivos:
+- index.html: estrutura e conteúdo.
+- style.css: identidade visual e layout responsivo.
+- script.js: menu, janelas informativas e exportação da agenda (.ics).
+- assets/: brasão, imagem de perfil e imagem da Missa.
+
+Personalização pendente:
+- Inserir biografia e dados definitivos do episcopado.
+- Confirmar datas, horários e locais da agenda.
+- Configurar o botão de contato com e-mail ou link oficial.
+- Revisar os textos do Dicastério conforme a narrativa institucional do apostolado.
+
+Observação: o site apresenta o contexto do apostolado virtual Sancta Sé do Minecraft.
