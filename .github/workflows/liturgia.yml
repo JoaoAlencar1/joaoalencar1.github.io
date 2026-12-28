@@ -1,15 +1,13 @@
 
-name: Diagnóstico da Liturgia CNBB
+name: Liturgia Diária
 
 on:
   schedule:
-    - cron: '15 0 * * *'
-      timezone: America/Fortaleza
-
+    - cron: '15 3 * * *'
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   diagnostico:
@@ -23,7 +21,23 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Consultar CNBB
-        run: python scripts/atualizar_liturgia.py 2026-12-27
+
+      - name: Consultar liturgia diária
+        run: |
+          DATA=$(TZ=America/Fortaleza date +%F)
+          python scripts/atualizar_liturgia.py "$DATA"
+
+      - name: Salvar histórico da liturgia
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dados/liturgia/
+          if git diff --cached --quiet; then
+            echo "Nenhuma alteração no histórico."
+          else
+            git commit -m "Atualiza histórico da liturgia"
+            git push origin main
+          fi
+
 
         
