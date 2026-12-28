@@ -33,11 +33,13 @@ function dataDeHoje() {
 function criarParagrafo(texto, destaque = false) {
   const p = document.createElement("p");
   p.textContent = texto;
+
   if (destaque) {
     p.style.color = "#8a6b36";
     p.style.fontWeight = "bold";
     p.style.textAlign = "center";
   }
+
   leituraTexto.appendChild(p);
 }
 
@@ -49,25 +51,14 @@ function mostrarPagina() {
 
   leituraTexto.innerHTML = "";
 
-  (parte.referencias || []).forEach(ref => {
-    criarParagrafo(ref, true);
-  });
+  (parte.referencias || []).forEach(ref => criarParagrafo(ref, true));
+  (parte.refroes || []).forEach(refrao => criarParagrafo(refrao, true));
+  (parte.textos || []).forEach(texto => criarParagrafo(texto));
+  (parte.dialogos || []).forEach(dialogo => criarParagrafo(dialogo));
 
-  (parte.refroes || []).forEach(refrao => {
-    criarParagrafo(refrao, true);
-  });
-
-  (parte.textos || []).forEach(texto => {
-    criarParagrafo(texto);
-  });
-
-  (parte.dialogos || []).forEach(dialogo => {
-    criarParagrafo(dialogo);
-  });
-
-  (parte.musicas || []).forEach(musica => {
-    criarParagrafo("Canto: " + musica, true);
-  });
+  (parte.musicas || []).forEach(musica =>
+    criarParagrafo("Canto: " + musica, true)
+  );
 
   if (!leituraTexto.textContent.trim()) {
     criarParagrafo("Conteúdo não disponível nesta página.");
@@ -81,48 +72,20 @@ function mostrarPagina() {
 }
 
 function virarPagina(direcao) {
-let animandoPagina = false;
-
-function virarPagina(direcao) {
-  if (animandoPagina) return;
-
   const novoIndice = paginaAtual + direcao;
 
   if (novoIndice < 0 || novoIndice >= paginas.length) return;
 
   const livro = document.querySelector(".livro-liturgico");
 
-  // Cria uma cópia visual da página atual.
-  const folha = livro.cloneNode(true);
+  livro.style.opacity = "0";
 
-  folha.classList.add("folha-virando");
+  setTimeout(() => {
+    paginaAtual = novoIndice;
+    mostrarPagina();
 
-  folha.style.position = "absolute";
-  folha.style.inset = "0";
-  folha.style.width = "100%";
-  folha.style.height = "100%";
-  folha.style.margin = "0";
-  folha.style.zIndex = "20";
-  folha.style.pointerEvents = "none";
-
-  // Atualiza a página que ficará por baixo.
-  paginaAtual = novoIndice;
-  mostrarPagina();
-
-  // Coloca a folha antiga sobre a nova.
-  livro.appendChild(folha);
-
-  animandoPagina = true;
-
-  // Executa a rotação tridimensional.
-  folha.classList.add(
-    direcao > 0 ? "frente" : "verso"
-  );
-
-  folha.addEventListener("animationend", () => {
-    folha.remove();
-    animandoPagina = false;
-  }, { once: true });
+    livro.style.opacity = "1";
+  }, 220);
 }
 
 async function carregarLiturgia(data) {
@@ -148,7 +111,8 @@ async function carregarLiturgia(data) {
     dataTexto.textContent = dados.cabecalho.data || data;
 
     cor.textContent =
-      "Cor litúrgica: " + (dados.cabecalho.cor_liturgica || "Não informada");
+      "Cor litúrgica: " +
+      (dados.cabecalho.cor_liturgica || "Não informada");
 
     paginas = (dados.partes || []).filter(parte =>
       parte.tipo ||
@@ -160,18 +124,19 @@ async function carregarLiturgia(data) {
     );
 
     if (!paginas.length) {
-      throw new Error("Não há conteúdo disponível para esta data.");
+      throw new Error("Não há conteúdo disponível.");
     }
 
     paginaAtual = 0;
     mostrarPagina();
 
   } catch (erro) {
+    console.error("Erro ao carregar liturgia:", erro);
+
     dataTexto.textContent = data;
     leituraTitulo.textContent = "Liturgia indisponível";
     leituraTexto.textContent =
-      "Não encontramos uma liturgia salva para esta data. " +
-      "Escolha outro dia ou tente novamente mais tarde.";
+      "Não encontramos uma liturgia salva para esta data.";
     numeroPagina.textContent = "Sem páginas";
     anterior.disabled = true;
     proxima.disabled = true;
