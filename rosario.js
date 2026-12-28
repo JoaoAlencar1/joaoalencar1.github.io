@@ -35,31 +35,40 @@
   let frame = null;
   let ultimaContaSelecionada = null;
 
-  const madeira = new THREE.MeshPhysicalMaterial({
-    color: 0x572a22,
-    roughness: 0.25,
-    metalness: 0.03,
-    clearcoat: 1,
-    clearcoatRoughness: 0.16
-  });
+// MADEIRA NOBRE — VINHO ESCURO
+const madeira = new THREE.MeshPhysicalMaterial({
+  color: 0x3b101b,
+  roughness: 0.19,
+  metalness: 0.02,
+  clearcoat: 1,
+  clearcoatRoughness: 0.12,
+  sheen: 0.35,
+  sheenColor: new THREE.Color(0x8c3545),
+  sheenRoughness: 0.3
+});
 
-  const madeiraClara = new THREE.MeshPhysicalMaterial({
-    color: 0x80503b,
-    roughness: 0.3,
-    clearcoat: 0.8
-  });
+// MADEIRA DOS DETALHES
+const madeiraClara = new THREE.MeshPhysicalMaterial({
+  color: 0x521d28,
+  roughness: 0.24,
+  metalness: 0.04,
+  clearcoat: 0.95,
+  clearcoatRoughness: 0.16
+});
 
-  const ouro = new THREE.MeshStandardMaterial({
-    color: 0xc6a15b,
-    metalness: 0.88,
-    roughness: 0.23
-  });
+// OURO ENVELHECIDO
+const ouro = new THREE.MeshStandardMaterial({
+  color: 0xb18a43,
+  metalness: 0.95,
+  roughness: 0.24
+});
 
-  const ouroClaro = new THREE.MeshStandardMaterial({
-    color: 0xf0d99b,
-    metalness: 0.82,
-    roughness: 0.2
-  });
+// OURO POLIDO
+const ouroClaro = new THREE.MeshStandardMaterial({
+  color: 0xe6c477,
+  metalness: 0.92,
+  roughness: 0.16
+});
 
   const marfim = new THREE.MeshPhysicalMaterial({
     color: 0xf0e5d0,
