@@ -257,7 +257,46 @@
   <footer>
     CARITATE IN SIMPLICITATE
   </footer>
-<div id="telaRosario" class="rosario-tela" hidden>
+
+<div id="telaLiturgia" class="liturgia-tela" hidden>
+  <div class="liturgia-cabecalho">
+    <button id="fecharLiturgia">← Voltar à capela</button>
+    <div>
+      <h2>Liturgia Diária</h2>
+      <p>A Palavra de Deus ilumina nosso caminho.</p>
+    </div>
+  </div>
+
+  <div class="liturgia-ferramentas">
+    <label for="dataLiturgia">Escolher data:</label>
+    <input type="date" id="dataLiturgia">
+    <button id="abrirDataLiturgia">Consultar</button>
+  </div>
+
+  <div class="livro-liturgico">
+    <div class="livro-identificacao">
+      <span id="livroTempo">TEMPO LITÚRGICO</span>
+      <h1 id="livroTitulo">Liturgia Diária</h1>
+      <p id="livroData">Carregando data...</p>
+      <p id="livroCor"></p>
+    </div>
+
+    <div class="livro-conteudo">
+      <h3 id="leituraTitulo">Bem-vindo à Liturgia Diária</h3>
+      <div id="leituraTexto">
+        Selecione uma data para consultar as leituras da celebração.
+      </div>
+    </div>
+
+    <div class="livro-navegacao">
+      <button id="paginaAnterior">← Página anterior</button>
+      <span id="numeroPagina">Página 1</span>
+      <button id="proximaPagina">Próxima página →</button>
+    </div>
+  </div>
+</div>
+
+  <div id="telaRosario" class="rosario-tela" hidden>
   <div class="rosario-cabecalho">
     <button id="fecharRosario">← Voltar à capela</button>
     <h2>Santo Rosário</h2>
