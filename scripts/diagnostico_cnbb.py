@@ -74,6 +74,36 @@ try:
     parser = LeitorHTML()
     parser.feed(html)
 
+    print("\nDADOS DO CABEÇALHO E CALENDÁRIO:")
+
+    def inspecionar(no):
+        if not isinstance(no, Node):
+            return
+
+        identificadores = (
+            no.attrs.get("class", "") + " " +
+            no.attrs.get("id", "")
+        ).lower()
+
+        palavras = [
+            "celebr", "tempo", "cor",
+            "liturg", "data", "header", "titulo"
+        ]
+
+        if any(p in identificadores for p in palavras):
+            texto = no.texto()
+            if texto:
+                print(
+                    f"\nElemento: {no.tag}"
+                    f"\nClasse/ID: {identificadores}"
+                    f"\nConteúdo: {texto[:700]}"
+                )
+
+        for filho in no.children:
+            inspecionar(filho)
+
+    inspecionar(parser.raiz)
+
     secoes = []
 
     tipos_validos = [
