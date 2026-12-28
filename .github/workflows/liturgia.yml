@@ -25,4 +25,4 @@ jobs:
           python-version: '3.12'
 
       - name: Consultar CNBB
-        run: python scripts/diagnostico_cnbb.py
+        run: python scripts/atualizar_liturgia.py 2026-12-27
