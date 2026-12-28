@@ -256,6 +256,42 @@
 }
 
 .livro-liturgico {
+  /* EFEITO REAL DE VIRADA DA FOLHA */
+.livro-liturgico {
+  perspective: 1800px;
+  transform-style: preserve-3d;
+}
+
+.folha-virando {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  z-index: 20;
+  pointer-events: none;
+  transform-origin: left center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.folha-virando.frente {
+  animation: virar-frente 0.75s ease-in-out forwards;
+}
+
+.folha-virando.verso {
+  animation: virar-verso 0.75s ease-in-out forwards;
+}
+
+@keyframes virar-frente {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(-180deg); }
+}
+
+@keyframes virar-verso {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(180deg); }
+}
   max-width: 850px;
   min-height: 570px;
   margin: 0 auto;
@@ -265,8 +301,7 @@
   box-shadow: 0 15px 40px #38281926;
   position: relative;
   transition: transform 0.45s ease, opacity 0.3s ease;
-  perspective: 1200px;
-  transform-origin: left center;
+
 }
 
 .livro-identificacao {
