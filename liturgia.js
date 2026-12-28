@@ -81,23 +81,48 @@ function mostrarPagina() {
 }
 
 function virarPagina(direcao) {
+let animandoPagina = false;
+
+function virarPagina(direcao) {
+  if (animandoPagina) return;
+
   const novoIndice = paginaAtual + direcao;
 
   if (novoIndice < 0 || novoIndice >= paginas.length) return;
 
   const livro = document.querySelector(".livro-liturgico");
 
-  livro.style.opacity = "0";
-  livro.style.transform =
-    direcao > 0 ? "rotateY(-8deg)" : "rotateY(8deg)";
+  // Cria uma cópia visual da página atual.
+  const folha = livro.cloneNode(true);
 
-  setTimeout(() => {
-    paginaAtual = novoIndice;
-    mostrarPagina();
+  folha.classList.add("folha-virando");
 
-    livro.style.opacity = "1";
-    livro.style.transform = "rotateY(0deg)";
-  }, 220);
+  folha.style.position = "absolute";
+  folha.style.inset = "0";
+  folha.style.width = "100%";
+  folha.style.height = "100%";
+  folha.style.margin = "0";
+  folha.style.zIndex = "20";
+  folha.style.pointerEvents = "none";
+
+  // Atualiza a página que ficará por baixo.
+  paginaAtual = novoIndice;
+  mostrarPagina();
+
+  // Coloca a folha antiga sobre a nova.
+  livro.appendChild(folha);
+
+  animandoPagina = true;
+
+  // Executa a rotação tridimensional.
+  folha.classList.add(
+    direcao > 0 ? "frente" : "verso"
+  );
+
+  folha.addEventListener("animationend", () => {
+    folha.remove();
+    animandoPagina = false;
+  }, { once: true });
 }
 
 async function carregarLiturgia(data) {
