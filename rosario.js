@@ -332,79 +332,117 @@ function criarMedalha() {
     criarCrucifixo();
   }
 
-  function criarCrucifixo() {
-    const x = 0;
-    const y = -4.55;
+function criarCrucifixo() {
+  const x = 0;
+  const y = -4.55;
 
-    const cruz = new THREE.Group();
-    cruz.position.set(x, y, 0);
-    rosario.add(cruz);
+  const cruz = new THREE.Group();
+  cruz.position.set(x, y, 0);
+  rosario.add(cruz);
 
-    const haste = new THREE.Mesh(
-      new THREE.BoxGeometry(0.17, 1.08, 0.16),
-      madeiraClara
+  // Madeira principal
+  const haste = new THREE.Mesh(
+    new THREE.BoxGeometry(0.17, 1.08, 0.16),
+    madeiraClara
+  );
+  haste.castShadow = true;
+  haste.receiveShadow = true;
+  cruz.add(haste);
+
+  // Travessa horizontal
+  const travessa = new THREE.Mesh(
+    new THREE.BoxGeometry(0.70, 0.16, 0.17),
+    madeiraClara
+  );
+  travessa.position.y = 0.22;
+  travessa.castShadow = true;
+  cruz.add(travessa);
+
+  // Filete dourado superior
+  const filete = new THREE.Mesh(
+    new THREE.BoxGeometry(0.19, 0.025, 0.018),
+    ouroClaro
+  );
+  filete.position.set(0, 0.47, 0.091);
+  cruz.add(filete);
+
+  // Placa INRI
+  const placa = new THREE.Mesh(
+    new THREE.BoxGeometry(0.24, 0.12, 0.08),
+    ouro
+  );
+  placa.position.set(0, 0.48, 0.11);
+  cruz.add(placa);
+
+  // Corpo de Cristo
+  const corpo = new THREE.Mesh(
+    new THREE.CapsuleGeometry(0.065, 0.34, 8, 24),
+    peleCristo
+  );
+  corpo.position.set(0, 0.18, 0.13);
+  corpo.castShadow = true;
+  cruz.add(corpo);
+
+  // Cabeça
+  const cabeca = new THREE.Mesh(
+    new THREE.SphereGeometry(0.085, 32, 32),
+    peleCristo
+  );
+  cabeca.position.set(0, 0.43, 0.15);
+  cabeca.castShadow = true;
+  cruz.add(cabeca);
+
+  // Braço esquerdo
+  const bracoEsq = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.035, 0.035, 0.39, 24),
+    peleCristo
+  );
+  bracoEsq.position.set(-0.20, 0.29, 0.14);
+  bracoEsq.rotation.z = Math.PI / 2.6;
+  cruz.add(bracoEsq);
+
+  // Braço direito
+  const bracoDir = bracoEsq.clone();
+  bracoDir.position.x = 0.20;
+  bracoDir.rotation.z = -Math.PI / 2.6;
+  cruz.add(bracoDir);
+
+  // Pernas
+  const pernas = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.035, 0.035, 0.35, 24),
+    peleCristo
+  );
+  pernas.position.set(0, -0.13, 0.14);
+  cruz.add(pernas);
+
+  // Pano de pureza
+  const detalhe = new THREE.Mesh(
+    new THREE.BoxGeometry(0.18, 0.09, 0.08),
+    marfim
+  );
+  detalhe.position.set(0, -0.03, 0.18);
+  cruz.add(detalhe);
+
+  // Acabamento dourado nas extremidades
+  const ornamentos = [
+    [0, 0.52],
+    [0, -0.52],
+    [-0.32, 0.22],
+    [0.32, 0.22]
+  ];
+
+  ornamentos.forEach(([ox, oy]) => {
+    const peca = new THREE.Mesh(
+      new THREE.SphereGeometry(0.035, 20, 16),
+      ouroClaro
     );
-    cruz.add(haste);
+    peca.position.set(ox, oy, 0.09);
+    cruz.add(peca);
+  });
 
-    const travessa = new THREE.Mesh(
-      new THREE.BoxGeometry(0.70, 0.16, 0.17),
-      madeiraClara
-    );
-    travessa.position.y = 0.22;
-    cruz.add(travessa);
-
-    const placa = new THREE.Mesh(
-      new THREE.BoxGeometry(0.24, 0.12, 0.08),
-      ouro
-    );
-    placa.position.set(0, 0.48, 0.11);
-    cruz.add(placa);
-
-    // Representação simplificada do corpo de Cristo.
-    const corpo = new THREE.Mesh(
-      new THREE.CapsuleGeometry(0.065, 0.34, 8, 16),
-      peleCristo
-    );
-    corpo.position.set(0, 0.18, 0.13);
-    cruz.add(corpo);
-
-    const cabeca = new THREE.Mesh(
-      new THREE.SphereGeometry(0.085, 24, 24),
-      peleCristo
-    );
-    cabeca.position.set(0, 0.43, 0.15);
-    cruz.add(cabeca);
-
-    const bracoEsq = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.035, 0.035, 0.39, 16),
-      peleCristo
-    );
-    bracoEsq.position.set(-0.20, 0.29, 0.14);
-    bracoEsq.rotation.z = Math.PI / 2.6;
-    cruz.add(bracoEsq);
-
-    const bracoDir = bracoEsq.clone();
-    bracoDir.position.x = 0.20;
-    bracoDir.rotation.z = -Math.PI / 2.6;
-    cruz.add(bracoDir);
-
-    const pernas = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.035, 0.035, 0.35, 16),
-      peleCristo
-    );
-    pernas.position.set(0, -0.13, 0.14);
-    cruz.add(pernas);
-
-    const detalhe = new THREE.Mesh(
-      new THREE.BoxGeometry(0.18, 0.09, 0.08),
-      marfim
-    );
-    detalhe.position.set(0, -0.03, 0.18);
-    cruz.add(detalhe);
-
-    objetosSelecionaveis.push(cruz);
-    cruz.userData.nome = "Crucifixo";
-  }
+  objetosSelecionaveis.push(cruz);
+  cruz.userData.nome = "Crucifixo";
+}
 
   const oracoes = {
     sinal: "Pelo sinal da Santa Cruz, livrai-nos, Deus, Nosso Senhor, dos nossos inimigos. Em nome do Pai e do Filho e do Espírito Santo. Amém.",
