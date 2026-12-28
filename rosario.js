@@ -203,66 +203,103 @@ function criarConta(x, y, grande, identificacao, tipo) {
     }
   }
 
-  function criarMedalha() {
-    const grupo = new THREE.Group();
-    grupo.position.set(0, -2.24, 0);
-    rosario.add(grupo);
+function criarMedalha() {
+  const grupo = new THREE.Group();
+  grupo.position.set(0, -2.24, 0);
+  rosario.add(grupo);
 
-    const base = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.27, 0.27, 0.10, 64),
-      ouro
-    );
-    base.rotation.x = Math.PI / 2;
-    grupo.add(base);
+  // Corpo principal em ouro envelhecido
+  const base = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.27, 0.27, 0.10, 96),
+    ouro
+  );
+  base.rotation.x = Math.PI / 2;
+  base.castShadow = true;
+  base.receiveShadow = true;
+  grupo.add(base);
 
-    const centro = new THREE.Mesh(
-      new THREE.CircleGeometry(0.22, 64),
-      new THREE.MeshStandardMaterial({
-        color: 0x702c43,
-        roughness: 0.42
-      })
-    );
-    centro.position.z = 0.06;
-    grupo.add(centro);
+  // Centro em esmalte vinho
+  const centro = new THREE.Mesh(
+    new THREE.CircleGeometry(0.215, 96),
+    new THREE.MeshPhysicalMaterial({
+      color: 0x541522,
+      roughness: 0.2,
+      metalness: 0.18,
+      clearcoat: 1,
+      clearcoatRoughness: 0.08
+    })
+  );
+  centro.position.z = 0.058;
+  grupo.add(centro);
 
-    const aro = new THREE.Mesh(
-      new THREE.TorusGeometry(0.225, 0.018, 12, 64),
+  // Aro externo
+  const aro = new THREE.Mesh(
+    new THREE.TorusGeometry(0.235, 0.018, 16, 96),
+    ouroClaro
+  );
+  aro.position.z = 0.065;
+  grupo.add(aro);
+
+  // Filete interno
+  const filete = new THREE.Mesh(
+    new THREE.TorusGeometry(0.205, 0.006, 10, 96),
+    ouro
+  );
+  filete.position.z = 0.068;
+  grupo.add(filete);
+
+  // Pequenos detalhes ornamentais na borda
+  for (let i = 0; i < 16; i++) {
+    const angulo = (i / 16) * Math.PI * 2;
+
+    const detalhe = new THREE.Mesh(
+      new THREE.SphereGeometry(0.012, 16, 12),
       ouroClaro
     );
-    aro.position.z = 0.07;
-    grupo.add(aro);
 
-    // Silhueta mariana simbólica em relevo.
-    const manto = new THREE.Mesh(
-      new THREE.ConeGeometry(0.105, 0.25, 32),
-      ouroClaro
+    detalhe.position.set(
+      Math.cos(angulo) * 0.235,
+      Math.sin(angulo) * 0.235,
+      0.073
     );
-    manto.position.set(0, -0.035, 0.085);
-    grupo.add(manto);
 
-    const cabeca = new THREE.Mesh(
-      new THREE.SphereGeometry(0.052, 24, 20),
-      ouroClaro
-    );
-    cabeca.position.set(0, 0.105, 0.09);
-    grupo.add(cabeca);
-
-    const halo = new THREE.Mesh(
-      new THREE.TorusGeometry(0.075, 0.009, 8, 40),
-      ouroClaro
-    );
-    halo.position.set(0, 0.105, 0.09);
-    grupo.add(halo);
-
-    const argolaSuperior = new THREE.Mesh(
-      new THREE.TorusGeometry(0.065, 0.012, 8, 24),
-      ouro
-    );
-    argolaSuperior.position.set(0, 0.32, 0);
-    grupo.add(argolaSuperior);
-
-    return grupo;
+    grupo.add(detalhe);
   }
+
+  // Manto mariano
+  const manto = new THREE.Mesh(
+    new THREE.ConeGeometry(0.105, 0.25, 48),
+    ouroClaro
+  );
+  manto.position.set(0, -0.035, 0.085);
+  grupo.add(manto);
+
+  // Cabeça
+  const cabeca = new THREE.Mesh(
+    new THREE.SphereGeometry(0.052, 32, 24),
+    ouroClaro
+  );
+  cabeca.position.set(0, 0.105, 0.09);
+  grupo.add(cabeca);
+
+  // Auréola
+  const halo = new THREE.Mesh(
+    new THREE.TorusGeometry(0.075, 0.009, 12, 48),
+    ouroClaro
+  );
+  halo.position.set(0, 0.105, 0.09);
+  grupo.add(halo);
+
+  // Argola superior
+  const argolaSuperior = new THREE.Mesh(
+    new THREE.TorusGeometry(0.065, 0.012, 12, 32),
+    ouro
+  );
+  argolaSuperior.position.set(0, 0.32, 0);
+  grupo.add(argolaSuperior);
+
+  return grupo;
+}
 
   function criarHaste() {
     const medalhaY = -2.24;
