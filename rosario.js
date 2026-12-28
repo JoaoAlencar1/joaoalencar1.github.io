@@ -134,30 +134,39 @@ const ouroClaro = new THREE.MeshStandardMaterial({
     return mesh;
   }
 
-  function criarConta(x, y, grande, identificacao, tipo) {
-    const raio = grande ? 0.145 : 0.088;
-    const material = tipo === "marfim" ? marfim : madeira;
+function criarConta(x, y, grande, identificacao, tipo) {
+  const raio = grande ? 0.155 : 0.091;
+  const material = tipo === "marfim" ? marfim : madeira;
 
-    const mesh = esfera(
-      x, y, 0,
-      raio,
-      material,
-      identificacao
-    );
+  const mesh = esfera(
+    x, y, 0,
+    raio,
+    material,
+    identificacao
+  );
 
-    mesh.userData = {
-      ...mesh.userData,
-      tipo,
-      grande,
-      identificacao,
-      original: mesh.material.color.clone(),
-      emissivoOriginal: mesh.material.emissive.clone()
-    };
+  // Acabamento arredondado e polido
+  mesh.scale.set(1, 1, 0.82);
 
-    mesh.userData.conta = true;
-    contas.push(mesh);
-    return mesh;
-  }
+  // Pequeno reflexo de luz na superfície
+  mesh.material.roughness = 0.16;
+  mesh.material.clearcoat = 1;
+  mesh.material.clearcoatRoughness = 0.10;
+
+  mesh.userData = {
+    ...mesh.userData,
+    tipo,
+    grande,
+    identificacao,
+    original: mesh.material.color.clone(),
+    emissivoOriginal: mesh.material.emissive.clone()
+  };
+
+  mesh.userData.conta = true;
+  contas.push(mesh);
+
+  return mesh;
+}
 
   function criarContasDoRosario() {
     const rx = 2.45;
