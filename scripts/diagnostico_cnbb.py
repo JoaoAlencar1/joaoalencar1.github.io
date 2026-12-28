@@ -1,48 +1,45 @@
 
+import json
 import urllib.request
 from html.parser import HTMLParser
 
-URL = (
-    "https://liturgiadiaria.edicoescnbb.com.br/"
-    "app/user/user/UserView.php?ano=17&dia=1&mes=1"
-)
+URL = "https://liturgia.santaigreja-minecraft.com/?data=2026-12-27"
 
-class Analisador(HTMLParser):
-    def __init__(self):
-        super().__init__()
-        self.textos = []
-
-    def handle_data(self, data):
-        texto = data.strip()
-        if texto:
-            self.textos.append(texto)
-
-print("Consultando a página de leituras da CNBB...")
-
-requisicao = urllib.request.Request(
+req = urllib.request.Request(
     URL,
-    headers={"User-Agent": "Mozilla/5.0"}
+    headers={
+        "User-Agent": "Mozilla/5.0"
+    }
 )
 
-with urllib.request.urlopen(requisicao, timeout=30) as resposta:
-    html = resposta.read().decode("utf-8", errors="replace")
+print("Consultando a página da liturgia...")
 
-analisador = Analisador()
-analisador.feed(html)
+try:
+    with urllib.request.urlopen(req, timeout=30) as resposta:
+        html = resposta.read().decode("utf-8", errors="replace")
 
-conteudo = "\n".join(analisador.textos)
+    print("Acesso à página: OK")
+    print("Tamanho do HTML:", len(html), "caracteres")
 
-print("Acesso à página de leituras: OK")
-print("Tamanho recebido:", len(html))
+    with open("diagnostico_liturgia.html", "w", encoding="utf-8") as arquivo:
+        arquivo.write(html)
 
-print("\nCONTEÚDO ENCONTRADO:")
-print(conteudo[:5000])
+    termos = {
+        "Data": ["27/12/2026", "2026-12-27"],
+        "Primeira leitura": ["Primeira Leitura", "primeira leitura"],
+        "Salmo": ["Salmo Responsorial", "salmo"],
+        "Segunda leitura": ["Segunda Leitura", "segunda leitura"],
+        "Evangelho": ["Evangelho", "evangelho"],
+    }
 
-for termo in [
-    "PRIMEIRA LEITURA",
-    "Salmo responsorial",
-    "SEGUNDA LEITURA",
-    "EVANGELHO"
-]:
-    encontrado = termo.lower() in conteudo.lower()
-    print(termo + ":", encontrado)
+    print("\nVERIFICAÇÃO DO CONTEÚDO:")
+
+    for nome, palavras in termos.items():
+        encontrado = any(palavra in html for palavra in palavras)
+        print(f"{nome}: {'Encontrado' if encontrado else 'Não encontrado no HTML inicial'}")
+
+    print("\nDiagnóstico concluído.")
+
+except Exception as erro:
+    print("ERRO AO CONSULTAR A PÁGINA:")
+    print(erro)
