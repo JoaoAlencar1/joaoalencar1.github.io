@@ -950,68 +950,80 @@ function criarCrucifixo() {
     }
   }
 
-  function criarCena() {
-    scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xf1e8da);
+function criarCena() {
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xe9dfd0);
 
-    camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
-    camera.position.set(0, -0.15, 12.5);
+  camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+  camera.position.set(0, -0.15, 12.5);
 
-    renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      alpha: false
-    });
+  renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    alpha: false
+  });
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
 
-    cena.innerHTML = "";
-    cena.appendChild(renderer.domElement);
+  cena.innerHTML = "";
+  cena.appendChild(renderer.domElement);
 
-    scene.add(new THREE.HemisphereLight(0xfff5e5, 0x70503d, 2));
+  // Luz ambiente quente e suave
+  scene.add(
+    new THREE.HemisphereLight(0xfff5e8, 0x59402f, 1.8)
+  );
 
-    const luzPrincipal = new THREE.DirectionalLight(0xfff0d7, 3.2);
-    luzPrincipal.position.set(-4, 7, 9);
-    luzPrincipal.castShadow = true;
-    scene.add(luzPrincipal);
+  // Luz principal
+  const luzPrincipal = new THREE.DirectionalLight(0xfff0d8, 3.5);
+  luzPrincipal.position.set(-4, 6, 8);
+  luzPrincipal.castShadow = true;
+  luzPrincipal.shadow.mapSize.set(2048, 2048);
+  scene.add(luzPrincipal);
 
-    const luzDourada = new THREE.PointLight(0xd8b36b, 1.8);
-    luzDourada.position.set(4, -2, 5);
-    scene.add(luzDourada);
+  // Reflexo dourado lateral
+  const luzDourada = new THREE.PointLight(0xe2bd78, 1.5, 20);
+  luzDourada.position.set(4, -2, 5);
+  scene.add(luzDourada);
 
-    const luzFrontal = new THREE.PointLight(0xffffff, 1.2);
-    luzFrontal.position.set(0, 2, 8);
-    scene.add(luzFrontal);
+  // Luz frontal difusa
+  const luzFrontal = new THREE.PointLight(0xfff8ec, 1.1, 20);
+  luzFrontal.position.set(0, 2, 8);
+  scene.add(luzFrontal);
 
-    rosario = new THREE.Group();
-    scene.add(rosario);
+  // Contraluz delicada
+  const contraluz = new THREE.DirectionalLight(0xd5a85d, 1.1);
+  contraluz.position.set(3, 4, -5);
+  scene.add(contraluz);
 
-    criarContasDoRosario();
-    criarMedalha();
-    criarHaste();
+  rosario = new THREE.Group();
+  scene.add(rosario);
 
-    raycaster = new THREE.Raycaster();
-    pointer = new THREE.Vector2();
+  criarContasDoRosario();
+  criarMedalha();
+  criarHaste();
 
-    redimensionar();
-    animar();
+  raycaster = new THREE.Raycaster();
+  pointer = new THREE.Vector2();
 
-    renderer.domElement.addEventListener("wheel", evento => {
-      evento.preventDefault();
-      zoom(evento.deltaY > 0 ? -0.09 : 0.09);
-    }, { passive: false });
+  redimensionar();
+  animar();
 
-    renderer.domElement.addEventListener("pointerdown", iniciarArraste);
-    renderer.domElement.addEventListener("pointermove", moverArraste);
-    renderer.domElement.addEventListener("pointerup", terminarArraste);
-    renderer.domElement.addEventListener("pointercancel", () => {
-      arrastando = false;
-    });
-  }
+  renderer.domElement.addEventListener("wheel", evento => {
+    evento.preventDefault();
+    zoom(evento.deltaY > 0 ? -0.09 : 0.09);
+  }, { passive: false });
+
+  renderer.domElement.addEventListener("pointerdown", iniciarArraste);
+  renderer.domElement.addEventListener("pointermove", moverArraste);
+  renderer.domElement.addEventListener("pointerup", terminarArraste);
+  renderer.domElement.addEventListener("pointercancel", () => {
+    arrastando = false;
+  });
+}
 
   function abrirRosario() {
     tela.hidden = false;
