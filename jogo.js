@@ -97,8 +97,20 @@ let jogoAtivo = false;
 let teclas = {};
 let ultimoTempo = 0;
 
-const spriteJoao = new Image();
-spriteJoao.src = "assets/jogo/dom-joao-sprite.png.png";
+// =====================================
+// CARREGAMENTO DOS 10 PERSONAGENS
+// =====================================
+
+const imagensPersonagens = {};
+
+personagens.forEach(personagem => {
+  const imagem = new Image();
+  imagem.src = personagem.imagem;
+  imagensPersonagens[personagem.id] = imagem;
+});
+
+// Mantém compatibilidade com o código atual
+const spriteJoao = imagensPersonagens.joao;
 
 const controles = {
   esquerda: false,
