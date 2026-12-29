@@ -128,10 +128,14 @@ function iniciarJornada() {
     cartao.dataset.id = personagem.id;
 
     cartao.innerHTML = `
-      <span class="retrato-personagem"
-        style="--cor-personagem:${personagem.cor}">
-        ${personagem.simbolo}
-      </span>
+ <span class="retrato-personagem"
+  style="--cor-personagem:${personagem.cor}">
+  ${
+    personagem.id === "joao"
+      ? '<img src="assets/jogo/dom-joao-sprite.png" alt="Dom João Alencar">'
+      : personagem.simbolo
+  }
+</span>
 
       <strong>${personagem.nome}</strong>
 
