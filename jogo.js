@@ -1,9 +1,9 @@
 
 "use strict";
 
-// =====================================
-// A JORNADA DA FÉ — MOTOR DO JOGO
-// =====================================
+// =============================================
+// A JORNADA DA FÉ — MOTOR 2.0
+// =============================================
 
 const personagens = [
   { id: "joao", nome: "Dom João Alencar", simbolo: "✠", imagem: "assets/jogo/dom-joao.png" },
@@ -18,21 +18,65 @@ const personagens = [
   { id: "joaopaulo", nome: "São João Paulo II", simbolo: "✠", imagem: "assets/jogo/sao-joao-paulo-ii.png" }
 ];
 
+const LARGURA = 960;
+const ALTURA = 540;
+const MUNDO = 3400;
+const GRAVIDADE = 0.62;
+
 let personagemSelecionado = personagens[0];
+let imagensPersonagens = {};
 
-const iniciarBotao = document.getElementById("iniciarJogo");
+let canvas, ctx;
+let jogador, camera;
+let moedas = [];
+let inimigos = [];
+let particulas = [];
+let pontuacao = 0;
+let vidas = 3;
+let jogoAtivo = false;
+let teclas = {};
+let ultimoTempo = 0;
+let habilidadeTempo = 0;
+let protecao = 0;
+let animacao = 0;
+let direcaoJogador = 1;
 
-iniciarBotao.addEventListener("click", mostrarSelecao);
+const controles = {
+  esquerda: false,
+  direita: false,
+  pulo: false,
+  habilidade: false
+};
+
+// =============================================
+// CARREGAR PERSONAGENS
+// =============================================
+
+personagens.forEach(personagem => {
+  const img = new Image();
+  img.src = personagem.imagem;
+  imagensPersonagens[personagem.id] = img;
+});
+
+// =============================================
+// SELEÇÃO DE PERSONAGENS
+// =============================================
+
+document.getElementById("iniciarJogo")
+  ?.addEventListener("click", mostrarSelecao);
 
 function mostrarSelecao() {
   const apresentacao = document.querySelector(".apresentacao");
 
   apresentacao.innerHTML = `
-    <p class="subtitulo">A JORNADA COMEÇA AQUI</p>
+    <p class="subtitulo">SUA JORNADA COMEÇA AQUI</p>
     <h1>ESCOLHA SEU<br><span>PERSONAGEM</span></h1>
-    <p class="descricao">Quem acompanhará você nesta aventura?</p>
+    <p class="descricao">Escolha quem acompanhará você nesta aventura.</p>
+
     <div id="selecaoPersonagens"></div>
-    <p id="personagemEscolhido">Dom João Alencar selecionado.</p>
+
+    <p id="personagemEscolhido"></p>
+
     <button id="confirmarPersonagem">COMEÇAR A AVENTURA</button>
     <button id="voltarInicio">VOLTAR</button>
   `;
@@ -47,7 +91,8 @@ function mostrarSelecao() {
 
     cartao.innerHTML = `
       <span class="retrato-personagem">
-        ${personagem.simbolo}
+        <img src="${personagem.imagem}" alt="${personagem.nome}"
+          onerror="this.style.display='none';this.parentElement.textContent='${personagem.simbolo}'">
       </span>
       <strong>${personagem.nome}</strong>
     `;
@@ -61,8 +106,7 @@ function mostrarSelecao() {
           c.dataset.id === personagem.id
         ));
 
-      document.getElementById("personagemEscolhido").textContent =
-        personagem.nome + " selecionado.";
+      atualizarDescricaoPersonagem();
     });
 
     grade.appendChild(cartao);
@@ -70,7 +114,9 @@ function mostrarSelecao() {
 
   document.querySelector(
     `[data-id="${personagemSelecionado.id}"]`
-  ).classList.add("selecionado");
+  )?.classList.add("selecionado");
+
+  atualizarDescricaoPersonagem();
 
   document.getElementById("confirmarPersonagem")
     .addEventListener("click", iniciarJogo);
@@ -79,131 +125,26 @@ function mostrarSelecao() {
     .addEventListener("click", () => location.reload());
 }
 
-// =====================================
-// CONFIGURAÇÕES DA FASE
-// =====================================
+function atualizarDescricaoPersonagem() {
+  const elemento = document.getElementById("personagemEscolhido");
+  if (!elemento) return;
 
-const LARGURA = 960;
-const ALTURA = 540;
-const MUNDO = 3400;
-const GRAVIDADE = 0.65;
+  let descricao = personagemSelecionado.nome + " selecionado.";
 
-let canvas, ctx;
-let jogador, camera;
-let moedas, inimigos;
-let pontuacao = 0;
-let vidas = 3;
-let jogoAtivo = false;
-let teclas = {};
-let ultimoTempo = 0;
+  if (personagemSelecionado.id === "jesus") {
+    descricao += " Habilidade: Luz Divina.";
+  }
 
-// =====================================
-// CARREGAMENTO DOS 10 PERSONAGENS
-// =====================================
+  if (personagemSelecionado.id === "maria") {
+    descricao += " Habilidade: Manto de Proteção.";
+  }
 
-const imagensPersonagens = {};
-
-personagens.forEach(personagem => {
-  const imagem = new Image();
-  imagem.src = personagem.imagem;
-  imagensPersonagens[personagem.id] = imagem;
-});
-
-// Mantém compatibilidade com o código atual
-const spriteJoao = imagensPersonagens.joao;
-
-const controles = {
-  esquerda: false,
-  direita: false,
-  pulo: false
-};
-
-// =====================================
-// INICIALIZAÇÃO
-// =====================================
-
-function iniciarJogo() {
-  const tela = document.querySelector(".tela-inicial");
-
-  tela.innerHTML = `
-    <div id="gameInterface">
-      <header class="game-hud">
-        <strong>A JORNADA DA FÉ</strong>
-        <span>VIDAS: <b id="vidas">3</b></span>
-        <span>MOEDAS: <b id="moedas">0</b></span>
-        <span>FASE 1 — A CAMINHO DA CATEDRAL</span>
-      </header>
-
-      <div id="gameArea">
-        <canvas id="gameCanvas" width="960" height="540"></canvas>
-      </div>
-
-      <div id="mensagemJogo"></div>
-
-      <div class="controles-mobile">
-        <button data-control="esquerda">◀</button>
-        <button data-control="direita">▶</button>
-        <button data-control="pulo">PULAR</button>
-      </div>
-
-      <p class="game-instrucoes">
-        PC: A/D ou SETAS para andar · ESPAÇO para pular
-        <br>
-        CELULAR: utilize os botões na tela
-      </p>
-    </div>
-  `;
-
-  canvas = document.getElementById("gameCanvas");
-  ctx = canvas.getContext("2d");
-
-  jogador = {
-    x: 70,
-    y: 350,
-    w: 42,
-    h: 76,
-    vx: 0,
-    vy: 0,
-    velocidade: 4.2,
-    noChao: false,
-    invencivel: 0
-  };
-
-  camera = 0;
-  pontuacao = 0;
-  vidas = 3;
-
-  moedas = [
-    { x: 350, y: 350, pega: false },
-    { x: 430, y: 350, pega: false },
-    { x: 620, y: 280, pega: false },
-    { x: 680, y: 280, pega: false },
-    { x: 970, y: 350, pega: false },
-    { x: 1250, y: 280, pega: false },
-    { x: 1450, y: 350, pega: false },
-    { x: 1780, y: 280, pega: false },
-    { x: 2100, y: 350, pega: false },
-    { x: 2400, y: 280, pega: false },
-    { x: 2750, y: 350, pega: false }
-  ];
-
-  inimigos = [
-    { x: 540, y: 440, vx: 1.2, inicio: 500, fim: 730, vivo: true },
-    { x: 1100, y: 440, vx: 1.5, inicio: 1050, fim: 1300, vivo: true },
-    { x: 1650, y: 440, vx: 1.8, inicio: 1600, fim: 1850, vivo: true },
-    { x: 2300, y: 440, vx: 2, inicio: 2250, fim: 2500, vivo: true }
-  ];
-
-  configurarControles();
-  jogoAtivo = true;
-  ultimoTempo = 0;
-
-  requestAnimationFrame(loop);
+  elemento.textContent = descricao;
 }
 
-// =====================================
+// =============================================
 // PLATAFORMAS
-// =====================================
+// =============================================
 
 const plataformas = [
   { x: 0, y: 460, w: 650, h: 100 },
@@ -223,15 +164,109 @@ const plataformas = [
   { x: 2750, y: 390, w: 180, h: 18 }
 ];
 
-// =====================================
-// CONTROLES PC E CELULAR
-// =====================================
+// =============================================
+// INICIAR JOGO
+// =============================================
+
+function iniciarJogo() {
+  const tela = document.querySelector(".tela-inicial");
+
+  tela.innerHTML = `
+    <div id="gameInterface">
+
+      <header class="game-hud">
+        <strong>A JORNADA DA FÉ</strong>
+        <span>VIDAS: <b id="vidas">3</b></span>
+        <span>MOEDAS: <b id="moedas">0</b></span>
+        <span>FASE 1 — A CAMINHO DA CATEDRAL</span>
+      </header>
+
+      <div id="gameArea">
+        <canvas id="gameCanvas" width="960" height="540"></canvas>
+      </div>
+
+      <div id="mensagemJogo"></div>
+
+      <div class="controles-mobile">
+        <button data-control="esquerda">◀</button>
+        <button data-control="direita">▶</button>
+        <button data-control="pulo">PULAR</button>
+        <button data-control="habilidade">PODER</button>
+      </div>
+
+      <p class="game-instrucoes">
+        PC: A/D ou SETAS para andar · ESPAÇO para pular · E para habilidade
+        <br>
+        CELULAR: utilize os botões na tela
+      </p>
+    </div>
+  `;
+
+  canvas = document.getElementById("gameCanvas");
+  ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+
+  jogador = {
+    x: 70,
+    y: 350,
+    w: 42,
+    h: 76,
+    vx: 0,
+    vy: 0,
+    velocidade: 4.5,
+    noChao: false,
+    invencivel: 0
+  };
+
+  camera = 0;
+  pontuacao = 0;
+  vidas = 3;
+  habilidadeTempo = 0;
+  protecao = 0;
+  animacao = 0;
+  particulas = [];
+
+  moedas = [
+    { x: 350, y: 350, pega: false },
+    { x: 430, y: 350, pega: false },
+    { x: 620, y: 280, pega: false },
+    { x: 680, y: 280, pega: false },
+    { x: 970, y: 350, pega: false },
+    { x: 1250, y: 280, pega: false },
+    { x: 1450, y: 350, pega: false },
+    { x: 1780, y: 280, pega: false },
+    { x: 2100, y: 350, pega: false },
+    { x: 2400, y: 280, pega: false },
+    { x: 2750, y: 350, pega: false }
+  ];
+
+  inimigos = [
+    { x: 540, y: 425, vx: 1.2, inicio: 500, fim: 730, vivo: true },
+    { x: 1100, y: 425, vx: 1.5, inicio: 1050, fim: 1300, vivo: true },
+    { x: 1650, y: 425, vx: 1.8, inicio: 1600, fim: 1850, vivo: true },
+    { x: 2300, y: 425, vx: 2, inicio: 2250, fim: 2500, vivo: true }
+  ];
+
+  configurarControles();
+
+  jogoAtivo = true;
+  ultimoTempo = 0;
+
+  requestAnimationFrame(loop);
+}
+
+// =============================================
+// CONTROLES
+// =============================================
 
 function configurarControles() {
   window.onkeydown = e => {
     teclas[e.code] = true;
 
-    if (["ArrowLeft", "ArrowRight", "ArrowUp", "Space"].includes(e.code)) {
+    if ([
+      "ArrowLeft", "ArrowRight",
+      "ArrowUp", "Space"
+    ].includes(e.code)) {
       e.preventDefault();
     }
   };
@@ -262,12 +297,14 @@ function configurarControles() {
   });
 }
 
-// =====================================
-// ATUALIZAÇÃO DO JOGO
-// =====================================
+// =============================================
+// ATUALIZAÇÃO DA FÍSICA
+// =============================================
 
 function atualizar() {
   if (!jogoAtivo) return;
+
+  animacao++;
 
   const esquerda =
     teclas.ArrowLeft || teclas.KeyA || controles.esquerda;
@@ -279,20 +316,35 @@ function atualizar() {
     teclas.Space || teclas.ArrowUp ||
     teclas.KeyW || controles.pulo;
 
+  const habilidade =
+    teclas.KeyE || teclas.KeyX || controles.habilidade;
+
   jogador.vx = 0;
 
-  if (esquerda) jogador.vx = -jogador.velocidade;
-  if (direita) jogador.vx = jogador.velocidade;
+  if (esquerda) {
+    jogador.vx = -jogador.velocidade;
+    direcaoJogador = -1;
+  }
+
+  if (direita) {
+    jogador.vx = jogador.velocidade;
+    direcaoJogador = 1;
+  }
 
   if (pulo && jogador.noChao) {
     jogador.vy = -13;
     jogador.noChao = false;
   }
 
+  if (habilidade && habilidadeTempo <= 0) {
+    usarHabilidade();
+  }
+
   jogador.x += jogador.vx;
   jogador.x = Math.max(0, Math.min(MUNDO - jogador.w, jogador.x));
 
   const antigoY = jogador.y;
+
   jogador.vy += GRAVIDADE;
   jogador.y += jogador.vy;
   jogador.noChao = false;
@@ -313,19 +365,22 @@ function atualizar() {
     }
   });
 
+  // Moedas
   moedas.forEach(m => {
     if (m.pega) return;
 
     const dx = jogador.x + jogador.w / 2 - m.x;
     const dy = jogador.y + jogador.h / 2 - m.y;
 
-    if (Math.hypot(dx, dy) < 35) {
+    if (Math.hypot(dx, dy) < 38) {
       m.pega = true;
       pontuacao += 10;
-      document.getElementById("moedas").textContent = pontuacao;
+      atualizarHUD();
+      criarParticulas(m.x, m.y, "#ffd75b", 9);
     }
   });
 
+  // Inimigos
   inimigos.forEach(inimigo => {
     if (!inimigo.vivo) return;
 
@@ -343,17 +398,22 @@ function atualizar() {
       jogador.y < inimigo.y + 35;
 
     if (colidiu && jogador.vy > 1 &&
-        jogador.y + jogador.h < inimigo.y + 24) {
+        antigoY + jogador.h < inimigo.y + 24) {
       inimigo.vivo = false;
       jogador.vy = -9;
       pontuacao += 50;
-      document.getElementById("moedas").textContent = pontuacao;
-    } else if (colidiu && jogador.invencivel <= 0) {
+      atualizarHUD();
+      criarParticulas(inimigo.x, inimigo.y, "#e6a1a1", 15);
+    } else if (colidiu && jogador.invencivel <= 0 && protecao <= 0) {
       perderVida();
     }
   });
 
   if (jogador.invencivel > 0) jogador.invencivel--;
+  if (habilidadeTempo > 0) habilidadeTempo--;
+  if (protecao > 0) protecao--;
+
+  atualizarParticulas();
 
   if (jogador.y > ALTURA + 100) perderVida();
 
@@ -367,11 +427,119 @@ function atualizar() {
   }
 }
 
+// =============================================
+// HABILIDADES ESPECIAIS
+// =============================================
+
+function usarHabilidade() {
+  if (personagemSelecionado.id === "jesus") {
+    criarParticulas(
+      jogador.x + 20,
+      jogador.y + 35,
+      "#ffe9a1",
+      35
+    );
+
+    inimigos.forEach(inimigo => {
+      if (inimigo.vivo &&
+          Math.abs(inimigo.x - jogador.x) < 230) {
+        inimigo.vivo = false;
+        pontuacao += 50;
+      }
+    });
+
+    mostrarAviso("LUZ DIVINA!");
+    atualizarHUD();
+    habilidadeTempo = 300;
+  }
+
+  else if (personagemSelecionado.id === "maria") {
+    protecao = 240;
+
+    criarParticulas(
+      jogador.x + 20,
+      jogador.y + 35,
+      "#9edbff",
+      35
+    );
+
+    mostrarAviso("MANTO DE PROTEÇÃO!");
+    habilidadeTempo = 300;
+  }
+}
+
+// =============================================
+// PARTÍCULAS E EFEITOS
+// =============================================
+
+function criarParticulas(x, y, cor, quantidade) {
+  for (let i = 0; i < quantidade; i++) {
+    particulas.push({
+      x, y,
+      vx: (Math.random() - 0.5) * 6,
+      vy: (Math.random() - 0.5) * 6,
+      vida: 35 + Math.random() * 20,
+      cor,
+      tamanho: 3 + Math.random() * 5
+    });
+  }
+}
+
+function atualizarParticulas() {
+  particulas.forEach(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vida--;
+  });
+
+  particulas = particulas.filter(p => p.vida > 0);
+}
+
+function desenharParticulas() {
+  particulas.forEach(p => {
+    ctx.globalAlpha = Math.min(1, p.vida / 20);
+    ctx.fillStyle = p.cor;
+    ctx.fillRect(
+      p.x - camera,
+      p.y,
+      p.tamanho,
+      p.tamanho
+    );
+  });
+
+  ctx.globalAlpha = 1;
+}
+
+function mostrarAviso(texto) {
+  const mensagem = document.getElementById("mensagemJogo");
+  if (!mensagem) return;
+
+  mensagem.innerHTML = `<div class="aviso-habilidade">${texto}</div>`;
+
+  setTimeout(() => {
+    if (mensagem.querySelector(".aviso-habilidade")) {
+      mensagem.innerHTML = "";
+    }
+  }, 1600);
+}
+
+// =============================================
+// VIDAS E FINALIZAÇÃO
+// =============================================
+
+function atualizarHUD() {
+  const moedasHUD = document.getElementById("moedas");
+  const vidasHUD = document.getElementById("vidas");
+
+  if (moedasHUD) moedasHUD.textContent = pontuacao;
+  if (vidasHUD) vidasHUD.textContent = vidas;
+}
+
 function perderVida() {
-  if (jogador.invencivel > 0) return;
+  if (jogador.invencivel > 0 || protecao > 0) return;
 
   vidas--;
-  document.getElementById("vidas").textContent = vidas;
+  atualizarHUD();
 
   if (vidas <= 0) {
     jogoAtivo = false;
@@ -382,7 +550,7 @@ function perderVida() {
   jogador.x = Math.max(50, jogador.x - 100);
   jogador.y = 350;
   jogador.vy = 0;
-  jogador.invencivel = 100;
+  jogador.invencivel = 110;
 }
 
 function finalizarFase() {
@@ -401,83 +569,180 @@ function mostrarMensagem(texto, mostrarBotao) {
     </div>
   `;
 
-  const botao = document.getElementById("recomecar");
-  if (botao) botao.addEventListener("click", () => location.reload());
+  document.getElementById("recomecar")
+    ?.addEventListener("click", () => location.reload());
 }
 
-// =====================================
-// DESENHO DO CENÁRIO
-// =====================================
+// =============================================
+// CENÁRIO — CÉU E PAISAGEM
+// =============================================
 
 function desenharFundo() {
   const gradiente = ctx.createLinearGradient(0, 0, 0, ALTURA);
-  gradiente.addColorStop(0, "#6d83ce");
-  gradiente.addColorStop(1, "#f5b77c");
+  gradiente.addColorStop(0, "#354c83");
+  gradiente.addColorStop(0.52, "#8999bd");
+  gradiente.addColorStop(1, "#f0bb83");
 
   ctx.fillStyle = gradiente;
   ctx.fillRect(0, 0, LARGURA, ALTURA);
 
   // Sol
-  ctx.fillStyle = "#ffe6a0";
+  ctx.fillStyle = "#ffe6ad";
   ctx.beginPath();
-  ctx.arc(760 - camera * 0.12, 100, 48, 0, Math.PI * 2);
+  ctx.arc(760 - camera * 0.08, 105, 43, 0, Math.PI * 2);
   ctx.fill();
 
-  // Montanhas distantes
-  ctx.fillStyle = "#637b77";
+  ctx.fillStyle = "rgba(255,230,173,0.12)";
+  ctx.beginPath();
+  ctx.arc(760 - camera * 0.08, 105, 65, 0, Math.PI * 2);
+  ctx.fill();
 
+  desenharNuvens();
+  desenharMontanhas();
+  desenharColinas();
+  desenharCatedrais();
+  desenharArvores();
+}
+
+function desenharNuvens() {
+  for (let i = 0; i < 9; i++) {
+    const x = ((i * 290 - camera * 0.22) % 1200 + 1200) % 1200 - 100;
+    const y = 75 + (i % 3) * 45;
+
+    ctx.fillStyle = "rgba(255,244,226,0.75)";
+    ctx.fillRect(x, y + 10, 78, 20);
+    ctx.fillRect(x + 15, y, 35, 25);
+    ctx.fillRect(x + 42, y + 5, 28, 20);
+  }
+}
+
+function desenharMontanhas() {
   for (let i = 0; i < 12; i++) {
-    const x = i * 300 - (camera * 0.25 % 300);
+    const x = i * 300 - camera * 0.25;
 
+    ctx.fillStyle = i % 2 ? "#526d79" : "#607b83";
     ctx.beginPath();
-    ctx.moveTo(x, 370);
-    ctx.lineTo(x + 150, 170);
+    ctx.moveTo(x - 100, 370);
+    ctx.lineTo(x + 100, 190 + (i % 3) * 25);
     ctx.lineTo(x + 300, 370);
     ctx.fill();
-  }
 
-  // Catedral ao fundo
-  const catedralX = 1050 - camera * 0.55;
-
-  ctx.fillStyle = "#e9cba5";
-  ctx.fillRect(catedralX, 230, 190, 170);
-
-  ctx.fillRect(catedralX - 30, 190, 55, 210);
-  ctx.fillRect(catedralX + 165, 190, 55, 210);
-
-  ctx.fillStyle = "#7a5260";
-  ctx.beginPath();
-  ctx.moveTo(catedralX - 35, 190);
-  ctx.lineTo(catedralX - 2, 110);
-  ctx.lineTo(catedralX + 30, 190);
-  ctx.fill();
-
-  ctx.beginPath();
-  ctx.moveTo(catedralX + 155, 190);
-  ctx.lineTo(catedralX + 192, 110);
-  ctx.lineTo(catedralX + 225, 190);
-  ctx.fill();
-
-  ctx.fillStyle = "#744354";
-  ctx.fillRect(catedralX + 80, 320, 38, 80);
-
-  ctx.fillStyle = "#f8df9c";
-  for (let i = 0; i < 5; i++) {
-    ctx.fillRect(catedralX + 20 + i * 35, 260, 15, 25);
-  }
-
-  // Nuvens
-  ctx.fillStyle = "#fff0d4";
-
-  for (let i = 0; i < 10; i++) {
-    const x = i * 350 - camera * 0.4 % 350;
+    ctx.fillStyle = "#9cabb0";
     ctx.beginPath();
-    ctx.arc(x, 100 + (i % 3) * 35, 25, 0, Math.PI * 2);
-    ctx.arc(x + 25, 95 + (i % 3) * 35, 32, 0, Math.PI * 2);
-    ctx.arc(x + 55, 105 + (i % 3) * 35, 22, 0, Math.PI * 2);
+    ctx.moveTo(x + 55, 245 + (i % 3) * 25);
+    ctx.lineTo(x + 100, 190 + (i % 3) * 25);
+    ctx.lineTo(x + 145, 245 + (i % 3) * 25);
     ctx.fill();
   }
 }
+
+function desenharColinas() {
+  for (let i = 0; i < 10; i++) {
+    const x = i * 390 - camera * 0.42;
+
+    ctx.fillStyle = i % 2 ? "#647d58" : "#748b60";
+    ctx.beginPath();
+    ctx.moveTo(x - 100, 410);
+    ctx.quadraticCurveTo(x + 100, 290, x + 330, 410);
+    ctx.fill();
+  }
+}
+
+// =============================================
+// CATEDRAIS AO FUNDO
+// =============================================
+
+function desenharCatedrais() {
+  const posicoes = [1050, 2350, 3100];
+
+  posicoes.forEach((posicao, indice) => {
+    const x = posicao - camera * 0.58;
+    const y = indice === 1 ? 235 : 220;
+
+    if (x < -350 || x > LARGURA + 250) return;
+
+    // Corpo
+    ctx.fillStyle = "#d5b994";
+    ctx.fillRect(x, y + 75, 220, 150);
+
+    // Telhado
+    ctx.fillStyle = "#76525a";
+    ctx.beginPath();
+    ctx.moveTo(x - 15, y + 78);
+    ctx.lineTo(x + 110, y + 15);
+    ctx.lineTo(x + 235, y + 78);
+    ctx.fill();
+
+    // Torres
+    [x + 5, x + 165].forEach(torre => {
+      ctx.fillStyle = "#e8d0ac";
+      ctx.fillRect(torre, y + 15, 50, 210);
+
+      ctx.fillStyle = "#76525a";
+      ctx.beginPath();
+      ctx.moveTo(torre - 7, y + 15);
+      ctx.lineTo(torre + 25, y - 55);
+      ctx.lineTo(torre + 57, y + 15);
+      ctx.fill();
+
+      ctx.fillStyle = "#e6c77e";
+      ctx.fillRect(torre + 22, y - 76, 5, 23);
+    });
+
+    // Rosácea
+    ctx.fillStyle = "#8c6474";
+    ctx.beginPath();
+    ctx.arc(x + 110, y + 110, 22, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#f3d9a6";
+    ctx.beginPath();
+    ctx.arc(x + 110, y + 110, 13, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Porta principal
+    ctx.fillStyle = "#513a43";
+    ctx.fillRect(x + 88, y + 158, 44, 67);
+
+    ctx.fillStyle = "#e3c88e";
+    ctx.fillRect(x + 108, y + 158, 4, 67);
+
+    // Janelas
+    ctx.fillStyle = "#8babc0";
+    [x + 18, x + 184].forEach(janela => {
+      ctx.fillRect(janela, y + 95, 18, 38);
+    });
+  });
+}
+
+// =============================================
+// VEGETAÇÃO
+// =============================================
+
+function desenharArvores() {
+  for (let i = 0; i < 25; i++) {
+    const x = i * 180 - camera * 0.72;
+
+    if (x < -50 || x > LARGURA + 50) continue;
+
+    const y = 410 + (i % 2) * 12;
+
+    ctx.fillStyle = "#654c3d";
+    ctx.fillRect(x + 13, y - 25, 13, 35);
+
+    ctx.fillStyle = i % 2 ? "#315d45" : "#3e704c";
+    ctx.fillRect(x, y - 65, 40, 35);
+    ctx.fillRect(x + 6, y - 83, 27, 25);
+    ctx.fillRect(x - 7, y - 48, 52, 23);
+
+    ctx.fillStyle = "#76955a";
+    ctx.fillRect(x + 8, y - 65, 8, 8);
+  }
+}
+
+// =============================================
+// PLATAFORMAS E TERRENO
+// =============================================
 
 function desenharPlataformas() {
   plataformas.forEach(p => {
@@ -485,133 +750,245 @@ function desenharPlataformas() {
 
     if (x + p.w < 0 || x > LARGURA) return;
 
-    ctx.fillStyle = "#684a40";
+    ctx.fillStyle = "#59483d";
     ctx.fillRect(x, p.y, p.w, p.h);
 
-    ctx.fillStyle = "#6b9b55";
+    ctx.fillStyle = "#47794a";
     ctx.fillRect(x, p.y, p.w, 12);
 
-    ctx.fillStyle = "#8a6650";
+    ctx.fillStyle = "#80a65d";
+    ctx.fillRect(x, p.y, p.w, 4);
 
-    for (let i = 0; i < p.w; i += 40) {
-      ctx.fillRect(x + i, p.y + 25, 25, 5);
+    ctx.fillStyle = "#98745b";
+
+    for (let i = 0; i < p.w; i += 38) {
+      ctx.fillRect(x + i + 5, p.y + 26, 22, 5);
+      ctx.fillRect(x + i + 15, p.y + 55, 13, 5);
+    }
+
+    ctx.fillStyle = "#403b36";
+
+    for (let i = 0; i < p.w; i += 70) {
+      ctx.fillRect(x + i + 30, p.y + 38, 4, 4);
     }
   });
 }
+
+// =============================================
+// MOEDAS
+// =============================================
 
 function desenharMoedas() {
   moedas.forEach(m => {
     if (m.pega) return;
 
     const x = m.x - camera;
-
     if (x < -30 || x > LARGURA + 30) return;
 
-    ctx.fillStyle = "#ffd64f";
-    ctx.beginPath();
-    ctx.arc(x, m.y, 11, 0, Math.PI * 2);
-    ctx.fill();
+    const pulsar = Math.sin(animacao * 0.09 + m.x) * 2;
 
-    ctx.strokeStyle = "#fff2a1";
-    ctx.lineWidth = 3;
-    ctx.stroke();
+    ctx.fillStyle = "#b77b22";
+    ctx.fillRect(x - 9, m.y - 12 + pulsar, 18, 25);
+
+    ctx.fillStyle = "#ffdc59";
+    ctx.fillRect(x - 6, m.y - 11 + pulsar, 12, 22);
+
+    ctx.fillStyle = "#fff1a7";
+    ctx.fillRect(x - 2, m.y - 7 + pulsar, 4, 14);
   });
 }
+
+// =============================================
+// INIMIGOS
+// =============================================
 
 function desenharInimigos() {
   inimigos.forEach(i => {
     if (!i.vivo) return;
 
     const x = i.x - camera;
-
     if (x < -50 || x > LARGURA + 50) return;
 
-    // Diabinho cartunizado
-    ctx.fillStyle = "#9c3546";
-    ctx.beginPath();
-    ctx.arc(x + 17, i.y + 17, 16, 0, Math.PI * 2);
-    ctx.fill();
+    const balanço = Math.sin(animacao * 0.13 + i.x) * 2;
 
-    ctx.fillStyle = "#f0b0a1";
+    // Corpo
+    ctx.fillStyle = "#8c2e45";
+    ctx.fillRect(x + 4, i.y + 8 + balanço, 27, 25);
 
-    ctx.beginPath();
-    ctx.moveTo(x + 5, i.y + 5);
-    ctx.lineTo(x - 2, i.y - 12);
-    ctx.lineTo(x + 13, i.y + 1);
-    ctx.fill();
+    // Cabeça
+    ctx.fillStyle = "#c34b56";
+    ctx.fillRect(x + 4, i.y + balanço, 28, 22);
 
-    ctx.beginPath();
-    ctx.moveTo(x + 25, i.y + 5);
-    ctx.lineTo(x + 35, i.y - 12);
-    ctx.lineTo(x + 30, i.y + 9);
-    ctx.fill();
+    // Chifres
+    ctx.fillStyle = "#e4b7a0";
+    ctx.fillRect(x, i.y - 9 + balanço, 7, 13);
+    ctx.fillRect(x + 29, i.y - 9 + balanço, 7, 13);
 
-    ctx.fillStyle = "white";
-    ctx.fillRect(x + 8, i.y + 12, 5, 6);
-    ctx.fillRect(x + 21, i.y + 12, 5, 6);
+    // Olhos
+    ctx.fillStyle = "#fff4d9";
+    ctx.fillRect(x + 9, i.y + 7 + balanço, 6, 7);
+    ctx.fillRect(x + 22, i.y + 7 + balanço, 6, 7);
 
     ctx.fillStyle = "#24131a";
-    ctx.fillRect(x + 10, i.y + 14, 2, 3);
-    ctx.fillRect(x + 23, i.y + 14, 2, 3);
+    ctx.fillRect(x + 11, i.y + 9 + balanço, 3, 4);
+    ctx.fillRect(x + 24, i.y + 9 + balanço, 3, 4);
+
+    // Pés
+    ctx.fillStyle = "#49232f";
+    ctx.fillRect(x + 7, i.y + 30 + balanço, 8, 7);
+    ctx.fillRect(x + 22, i.y + 30 + balanço, 8, 7);
   });
 }
+
+// =============================================
+// PERSONAGEM DO JOGADOR
+// =============================================
 
 function desenharJogador() {
   const x = jogador.x - camera;
 
   if (jogador.invencivel > 0 &&
-      Math.floor(jogador.invencivel / 6) % 2 === 0) return;
+      Math.floor(jogador.invencivel / 6) % 2 === 0) {
+    return;
+  }
 
-  if (personagemSelecionado.id === "joao" && spriteJoao.complete &&
-      spriteJoao.naturalWidth > 0) {
+  const img = imagensPersonagens[personagemSelecionado.id];
+
+  let balanço = 0;
+
+  if (jogador.noChao && Math.abs(jogador.vx) > 0) {
+    balanço = Math.sin(animacao * 0.28) * 4;
+  } else if (jogador.noChao) {
+    balanço = Math.sin(animacao * 0.06) * 1.5;
+  }
+
+  let altura = 84;
+  if (!jogador.noChao) altura = 88;
+
+  // Proteção de Nossa Senhora
+  if (protecao > 0) {
+    ctx.strokeStyle = "#a9dcff";
+    ctx.lineWidth = 5;
+    ctx.globalAlpha = 0.65 + Math.sin(animacao * 0.15) * 0.2;
+    ctx.beginPath();
+    ctx.ellipse(x + 21, jogador.y + 39, 39, 49, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  if (img && img.complete && img.naturalWidth > 0) {
+    const proporcao = img.naturalWidth / img.naturalHeight;
+
+    let largura = altura * proporcao;
+    largura = Math.min(largura, 90);
+
+    const posX = x + jogador.w / 2 - largura / 2;
+
+    ctx.save();
+
+    if (direcaoJogador < 0) {
+      ctx.translate(x + jogador.w / 2, 0);
+      ctx.scale(-1, 1);
+      ctx.translate(-(x + jogador.w / 2), 0);
+    }
+
+    // Mantém a imagem original, sem apagar a roupa escura.
     ctx.drawImage(
-      spriteJoao,
-      x - 8,
-      jogador.y - 5,
-      58,
-      88
+      img,
+      posX,
+      jogador.y + jogador.h - altura + balanço,
+      largura,
+      altura
     );
+
+    ctx.restore();
   } else {
-    ctx.fillStyle = "#641d32";
+    // Reserva visual enquanto a imagem carrega
+    ctx.fillStyle = "#25212a";
     ctx.fillRect(x + 7, jogador.y + 15, 30, 60);
 
     ctx.fillStyle = "#f1c49b";
     ctx.fillRect(x + 10, jogador.y, 25, 25);
 
-    ctx.fillStyle = "#d42a91";
-    ctx.fillRect(x + 9, jogador.y - 3, 26, 7);
-
     ctx.fillStyle = "#d7b46a";
     ctx.fillRect(x + 19, jogador.y + 31, 5, 15);
   }
+
+  // Brilho da Luz Divina
+  if (personagemSelecionado.id === "jesus" &&
+      habilidadeTempo > 260) {
+    ctx.strokeStyle = "#ffe8a0";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(x + 21, jogador.y + 35, 52 + Math.sin(animacao * 0.3) * 5, 0, Math.PI * 2);
+    ctx.stroke();
+  }
 }
 
-// =====================================
-// LOOP PRINCIPAL
-// =====================================
+// =============================================
+// BANDEIRA DE CHEGADA
+// =============================================
+
+function desenharChegada() {
+  const x = MUNDO - 100 - camera;
+
+  ctx.fillStyle = "#c5a15e";
+  ctx.fillRect(x, 270, 9, 190);
+
+  ctx.fillStyle = "#8c263f";
+  ctx.fillRect(x + 9, 275, 60, 38);
+
+  ctx.fillStyle = "#f1d78d";
+  ctx.fillRect(x + 9, 275, 60, 5);
+
+  ctx.fillStyle = "#f1d78d";
+  ctx.fillRect(x + 30, 284, 5, 18);
+}
+
+// =============================================
+// DESENHO GERAL
+// =============================================
 
 function desenhar() {
   ctx.clearRect(0, 0, LARGURA, ALTURA);
 
   desenharFundo();
   desenharPlataformas();
+  desenharArvores();
   desenharMoedas();
   desenharInimigos();
+  desenharParticulas();
+  desenharChegada();
   desenharJogador();
 
-  // Bandeira de chegada
-  const chegada = MUNDO - 100 - camera;
+  // Indicador de habilidade
+  if (personagemSelecionado.id === "jesus" ||
+      personagemSelecionado.id === "maria") {
+    ctx.fillStyle = "rgba(20,15,28,0.75)";
+    ctx.fillRect(15, 15, 185, 35);
 
-  ctx.fillStyle = "#e4c36e";
-  ctx.fillRect(chegada, 290, 8, 170);
+    ctx.fillStyle = "#ffe4a0";
+    ctx.font = "bold 15px monospace";
 
-  ctx.fillStyle = "#641d32";
-  ctx.beginPath();
-  ctx.moveTo(chegada + 8, 290);
-  ctx.lineTo(chegada + 65, 310);
-  ctx.lineTo(chegada + 8, 330);
-  ctx.fill();
+    const nome = personagemSelecionado.id === "jesus"
+      ? "E — LUZ DIVINA"
+      : "E — MANTO DE PROTEÇÃO";
+
+    ctx.fillText(nome, 24, 38);
+
+    ctx.fillStyle = "#e2c47e";
+    ctx.fillRect(15, 54, 185, 6);
+
+    const progresso = 1 - habilidadeTempo / 300;
+
+    ctx.fillStyle = "#79b8df";
+    ctx.fillRect(15, 54, 185 * Math.max(0, progresso), 6);
+  }
 }
+
+// =============================================
+// LOOP PRINCIPAL
+// =============================================
 
 function loop(tempo) {
   if (!jogoAtivo) return;
