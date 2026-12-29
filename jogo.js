@@ -132,7 +132,7 @@ function iniciarJornada() {
   style="--cor-personagem:${personagem.cor}">
   ${
     personagem.id === "joao"
-      ? '<img src="assets/jogo/dom-joao-sprite.png" alt="Dom João Alencar">'
+      ? '<img src="assets/jogo/dom-joao-sprite.png.png" alt="Dom João Alencar">'
       : personagem.simbolo
   }
 </span>
