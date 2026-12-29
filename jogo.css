@@ -1,0 +1,195 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --vinho: #641d32;
+  --dourado: #d7b46a;
+  --creme: #fff1d2;
+  --fundo: #170e19;
+}
+
+html, body {
+  width: 100%;
+  min-height: 100%;
+}
+
+body {
+  background: var(--fundo);
+  color: var(--creme);
+  font-family: Georgia, serif;
+  overflow-x: hidden;
+}
+
+.tela-inicial {
+  min-height: 100vh;
+  min-height: 100svh;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  overflow: hidden;
+  padding: 28px;
+  background:
+    radial-gradient(ellipse at 50% 45%, #653044 0%, #321b2c 40%, #170e19 78%);
+}
+
+.brilho {
+  position: absolute;
+  width: 65vw;
+  height: 65vw;
+  max-width: 700px;
+  max-height: 700px;
+  border-radius: 50%;
+  background: #d7b46a;
+  opacity: 0.07;
+  filter: blur(100px);
+  top: 10%;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.cabecalho {
+  width: 100%;
+  max-width: 1200px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+  gap: 15px;
+}
+
+.cabecalho a {
+  color: var(--dourado);
+  text-decoration: none;
+  font: bold 12px Arial, sans-serif;
+  letter-spacing: 1px;
+}
+
+.cabecalho span {
+  color: #d9c9b5;
+  font: 11px Arial, sans-serif;
+  letter-spacing: 2px;
+}
+
+.apresentacao {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  width: 100%;
+  max-width: 850px;
+  padding: 55px 15px;
+}
+
+.subtitulo {
+  color: var(--dourado);
+  font: bold 12px Arial, sans-serif;
+  letter-spacing: 4px;
+  margin-bottom: 24px;
+}
+
+.apresentacao h1 {
+  font-size: clamp(52px, 10vw, 112px);
+  line-height: 0.95;
+  letter-spacing: 3px;
+  text-shadow: 0 8px 30px #0008;
+}
+
+.apresentacao h1 span {
+  color: var(--dourado);
+}
+
+.descricao {
+  max-width: 510px;
+  margin: 28px auto 35px;
+  color: #e5d6d1;
+  font: 16px/1.8 Arial, sans-serif;
+}
+
+#iniciarJogo {
+  border: 2px solid var(--dourado);
+  background: var(--vinho);
+  color: white;
+  padding: 18px 42px;
+  min-height: 56px;
+  font: bold 14px Arial, sans-serif;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: 0.25s;
+  border-radius: 5px;
+  touch-action: manipulation;
+}
+
+#iniciarJogo:hover {
+  background: var(--dourado);
+  color: #24121b;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 30px #d7b46a44;
+}
+
+.instrucao {
+  margin-top: 24px;
+  color: #bda9a9;
+  font: 10px Arial, sans-serif;
+  letter-spacing: 2px;
+}
+
+footer {
+  position: relative;
+  z-index: 1;
+  color: var(--dourado);
+  font-size: 11px;
+  letter-spacing: 4px;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .tela-inicial {
+    padding: 20px 16px;
+  }
+
+  .cabecalho {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .cabecalho span {
+    font-size: 9px;
+  }
+
+  .apresentacao {
+    padding: 35px 5px;
+  }
+
+  .subtitulo {
+    font-size: 10px;
+    letter-spacing: 2px;
+  }
+
+  .descricao {
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  #iniciarJogo {
+    width: 100%;
+    max-width: 300px;
+    padding: 17px 15px;
+  }
+
+  .instrucao {
+    font-size: 9px;
+    line-height: 1.6;
+  }
+
+  footer {
+    font-size: 9px;
+    letter-spacing: 3px;
+  }
+}
