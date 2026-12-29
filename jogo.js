@@ -6,16 +6,17 @@
 // =============================================
 
 const personagens = [
-  { id: "joao", nome: "Dom João Alencar", simbolo: "✠", imagem: "assets/jogo/dom-joao.png" },
-  { id: "carlo", nome: "São Carlo Acutis", simbolo: "✦", imagem: "assets/jogo/sao-carlo-acutis.png" },
-  { id: "pio", nome: "São Padre Pio", simbolo: "✝", imagem: "assets/jogo/sao-padre-pio.png" },
-  { id: "agostinho", nome: "Santo Agostinho", simbolo: "✦", imagem: "assets/jogo/santo-agostinho.png" },
-  { id: "teresinha", nome: "Santa Teresinha", simbolo: "🌹", imagem: "assets/jogo/santa-teresinha.png" },
-  { id: "rafael", nome: "Dom Rafael Souza", simbolo: "✠", imagem: "assets/jogo/dom-rafael-souza.png" },
-  { id: "glaucio", nome: "Dom Gláucio Sampaio", simbolo: "✠", imagem: "assets/jogo/dom-glaucio-sampaio.png" },
-  { id: "jesus", nome: "Jesus Cristo", simbolo: "✝", imagem: "assets/jogo/jesus-cristo.png" },
-  { id: "maria", nome: "Nossa Senhora", simbolo: "✧", imagem: "assets/jogo/nossa-senhora.png" },
-  { id: "joaopaulo", nome: "São João Paulo II", simbolo: "✠", imagem: "assets/jogo/sao-joao-paulo-ii.png" }
+const personagens = [
+  { id: "joao", nome: "Dom João Alencar", simbolo: "✠", imagem: "assets/jogo/dom-joao.png.jpeg" },
+  { id: "carlo", nome: "São Carlo Acutis", simbolo: "✦", imagem: "assets/jogo/sao-carlo-acutis.png.jpeg" },
+  { id: "pio", nome: "São Padre Pio", simbolo: "✝", imagem: "assets/jogo/sao-padre-pio.png.jpeg" },
+  { id: "agostinho", nome: "Santo Agostinho", simbolo: "✦", imagem: "assets/jogo/santo-agostinho.png.jpeg" },
+  { id: "teresinha", nome: "Santa Teresinha", simbolo: "🌹", imagem: "assets/jogo/santa-teresinha.png.jpeg" },
+  { id: "rafael", nome: "Dom Rafael Souza", simbolo: "✠", imagem: "assets/jogo/dom-rafael-souza.png.jpeg" },
+  { id: "glaucio", nome: "Dom Gláucio Sampaio", simbolo: "✠", imagem: "assets/jogo/dom-glaucio-sampaio.png.jpeg" },
+  { id: "jesus", nome: "Jesus Cristo", simbolo: "✝", imagem: "assets/jogo/jesus-cristo.png.jpeg" },
+  { id: "maria", nome: "Nossa Senhora", simbolo: "✧", imagem: "assets/jogo/nossa-senhora.png.jpeg" },
+  { id: "joaopaulo", nome: "São João Paulo II", simbolo: "✠", imagem: "assets/jogo/sao-joao-paulo-ii.png.jpeg" }
 ];
 
 const LARGURA = 960;
