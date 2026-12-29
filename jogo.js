@@ -1,11 +1,9 @@
-
 "use strict";
 
 // =============================================
 // A JORNADA DA FÉ — MOTOR 2.0
 // =============================================
 
-const personagens = [
 const personagens = [
   { id: "joao", nome: "Dom João Alencar", simbolo: "✠", imagem: "assets/jogo/dom-joao.png.jpeg" },
   { id: "carlo", nome: "São Carlo Acutis", simbolo: "✦", imagem: "assets/jogo/sao-carlo-acutis.png.jpeg" },
