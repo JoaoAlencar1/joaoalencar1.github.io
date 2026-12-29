@@ -366,5 +366,90 @@ body[data-theme="dark"] .hero {
   body[data-theme="dark"] .hero {
     background-image: url("assets/entrada-mobile-escuro.webp.png") !important;
   }
+  
+/* =========================================
+   A JORNADA DA FÉ
+========================================= */
+
+.jornada-section {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 430px;
+  padding: 90px 24px;
+  text-align: center;
+  color: #fff8e9;
+  background:
+    radial-gradient(circle at 50% 20%, rgba(190, 132, 61, .28), transparent 35%),
+    linear-gradient(135deg, #1d1018 0%, #45182a 55%, #170e19 100%);
+}
+
+.jornada-section::before {
+  content: "✠";
+  position: absolute;
+  right: 7%;
+  top: 4%;
+  color: rgba(215, 177, 108, .10);
+  font-size: clamp(180px, 30vw, 360px);
+  line-height: 1;
+  pointer-events: none;
+}
+
+.jornada-content {
+  position: relative;
+  z-index: 1;
+  max-width: 720px;
+}
+
+.jornada-content h2 {
+  margin: 12px 0 18px;
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(3rem, 8vw, 5.8rem);
+  line-height: .88;
+  letter-spacing: .04em;
+  color: #fff8e9;
+}
+
+.jornada-content h2 em {
+  color: #d7b16c;
+  font-style: normal;
+}
+
+.jornada-content > p:not(.eyebrow) {
+  max-width: 610px;
+  margin: 0 auto 28px;
+  color: rgba(255,248,233,.82);
+  font-size: .98rem;
+  line-height: 1.8;
+}
+
+.jornada-content .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.jornada-content small {
+  display: block;
+  color: #d7b16c;
+  font-size: .68rem;
+  letter-spacing: .24em;
+}
+
+@media (max-width: 600px) {
+  .jornada-section {
+    min-height: 390px;
+    padding: 70px 22px;
+  }
+
+  .jornada-content > p:not(.eyebrow) {
+    font-size: .9rem;
+  }
+}
+
 
 }
