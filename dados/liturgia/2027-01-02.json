@@ -1,0 +1,294 @@
+{
+  "data_consultada": "2027-01-02",
+  "fonte": "https://liturgia.santaigreja-minecraft.com/?data=2027-01-02",
+  "atualizado_em": "2027-01-02T00:54:29.611141-03:00",
+  "cabecalho": {
+    "titulo": "Ritos da Santa Missa\n                    Natal",
+    "data": "Sábado, 2 de janeiro de 2027",
+    "tempo_liturgico": "Natal",
+    "cor_liturgica": "Branco"
+  },
+  "secoes": [
+    "Ritos Iniciais",
+    "Liturgia da Palavra",
+    "Liturgia Eucarística",
+    "Ritos Finais"
+  ],
+  "partes": [
+    {
+      "tipo": "",
+      "titulo": "",
+      "referencias": [],
+      "refroes": [],
+      "textos": [],
+      "dialogos": [],
+      "musicas": []
+    },
+    {
+      "tipo": "",
+      "titulo": "",
+      "referencias": [],
+      "refroes": [],
+      "textos": [],
+      "dialogos": [],
+      "musicas": []
+    },
+    {
+      "tipo": "",
+      "titulo": "",
+      "referencias": [],
+      "refroes": [],
+      "textos": [],
+      "dialogos": [],
+      "musicas": []
+    },
+    {
+      "tipo": "",
+      "titulo": "",
+      "referencias": [],
+      "refroes": [],
+      "textos": [],
+      "dialogos": [],
+      "musicas": []
+    },
+    {
+      "tipo": "",
+      "titulo": "",
+      "referencias": [],
+      "refroes": [],
+      "textos": [],
+      "dialogos": [],
+      "musicas": []
+    },
+    {
+      "tipo": "",
+      "titulo": "",
+      "referencias": [],
+      "refroes": [],
+      "textos": [],
+      "dialogos": [],
+      "musicas": []
+    },
+    {
+      "tipo": "PRIMEIRA LEITURA",
+      "titulo": "Leitura da Primeira Carta de São João",
+      "referencias": [
+        "1Jo 2, 22-28"
+      ],
+      "refroes": [],
+      "textos": [
+        "Caríssimos: quem é mentiroso, senão aquele que nega que Jesus é o Cristo? O Anticristo é aquele que nega o Pai e o Filho. Todo aquele que nega o Filho também não possui o Pai. Quem confessa o Filho possui também o Pai. Permaneça dentro de vós aquilo que ouvistes desde o princípio. Se o que ouvistes desde o princípio permanecer em vós, permanecereis com o Filho e com o Pai. E esta é a promessa que ele nos fez: a vida eterna. Escrevo isto a respeito dos que procuram desencaminhar-vos. Quanto a vós mesmos, a unção que recebestes da parte de Jesus permanece convosco, e não tendes necessidade de que alguém vos ensine. A sua unção vos ensina tudo, e ela é verdadeira e não mentirosa. Por isso, conforme a unção de Jesus vos ensinou, permanecei nele. Então, agora, filhinhos, permanecei nele. Assim poderemos ter plena confiança, quando ele se manifestar, e não seremos vergonhosamente afastados dele, quando da sua vinda."
+      ],
+      "dialogos": [
+        "Leitor: Palavra do Senhor.℟.: Graças a Deus."
+      ],
+      "musicas": []
+    },
+    {
+      "tipo": "SALMO RESPONSORIAL",
+      "titulo": "Salmo Responsorial",
+      "referencias": [
+        "Sl 97"
+      ],
+      "refroes": [
+        "℟.: Os confins do universo contemplaram a salvação do nosso Deus."
+      ],
+      "textos": [
+        "Leitor: Cantai ao Senhor Deus um canto novo, porque ele fez prodígios! Sua mão e o seu braço forte e santo alcançaram-lhe a vitória. ℟.:",
+        "O Senhor fez conhecer a salvação, e às nações, sua justiça; recordou o seu amor sempre fiel pela casa de Israel. ℟.:",
+        "Os confins do universo contemplaram a salvação do nosso Deus. Aclamai o Senhor Deus, ó terra inteira, alegrai-vos e exultai ℟.:"
+      ],
+      "dialogos": [],
+      "musicas": []
+    },
+    {
+      "tipo": "ACLAMAÇÃO AO EVANGELHO",
+      "titulo": "",
+      "referencias": [],
+      "refroes": [
+        "Todos: Aleluia, Aleluia, Aleluia.",
+        "Todos: Aleluia, Aleluia, Aleluia."
+      ],
+      "textos": [],
+      "dialogos": [
+        "Enquanto isso, o sacerdote, quando se usa incenso, coloca-o no turíbulo. O diácono, que vai proclamar o Evangelho, inclinando-se profundamente diante do sacerdote, pede a bênção em voz baixa:Diác.: Dá-me a tua bênção.O sacerdote diz em voz baixa:Pres.: O Senhor esteja em teu coração e em teus lábios para que possas anunciar dignamente o seu Evangelho: em nome do Pai e do Filho ✠ e do Espírito Santo.O diácono faz o sinal da cruz e responde:Diác.: Amém.Se não houver diácono, o sacerdote, inclinado diante do altar, reza em silêncio."
+      ],
+      "musicas": [
+        "Alleluia VI | Tonus VIIa | Elaine Marchi"
+      ]
+    },
+    {
+      "tipo": "EVANGELHO",
+      "titulo": "Pres.: Proclamação do Evangelho de Jesus Cristo ✠ segundo João",
+      "referencias": [
+        "Jo 1, 19-28"
+      ],
+      "refroes": [
+        "℟.: Glória a vós, Senhor."
+      ],
+      "textos": [
+        "Este foi o testemunho de João quando os judeus enviaram de Jerusalém sacerdotes e levitas para perguntar: “Quem és tu?” João confessou e não negou. Confessou: “Eu não sou o Messias”. Eles perguntaram: “Quem és, então? És tu Elias?” João respondeu: “Não sou”. Eles perguntaram: “És o profeta?” Ele respondeu: “Não”. Perguntaram então: “Quem és, afinal? Temos que levar uma resposta para aqueles que nos enviaram. O que dizes de ti mesmo?” João declarou: “Eu sou a voz que grita no deserto: ‘Aplainai o caminho do Senhor’ - conforme disse o profeta Isaías”. Ora, os que tinham sido enviados pertenciam aos fariseus e perguntaram: “Por que então andas batizando se não és o Messias, nem Elias, nem o profeta?” João respondeu: “Eu batizo com água; mas no meio de vós está aquele que vós não conheceis e que vem depois de mim. Eu não mereço desamarrar a correia de suas sandálias”. Isso aconteceu em Betânia além do Jordão, onde João estava batizando."
+      ],
+      "dialogos": [
+        "Pres.: O Senhor esteja convosco.℟.: Ele está no meio de nós.",
+        "Pres.: Palavra da Salvação.℟.: Glória a vós, Senhor."
+      ],
+      "musicas": []
+    },
+    {
+      "tipo": "",
+      "titulo": "",
+      "referencias": [],
+      "refroes": [],
+      "textos": [],
+      "dialogos": [],
+      "musicas": []
+    },
+    {
+      "tipo": "",
+      "titulo": "",
+      "referencias": [],
+      "refroes": [],
+      "textos": [],
+      "dialogos": [],
+      "musicas": []
+    },
+    {
+      "tipo": "",
+      "titulo": "",
+      "referencias": [],
+      "refroes": [],
+      "textos": [],
+      "dialogos": [],
+      "musicas": []
+    },
+    {
+      "tipo": "",
+      "titulo": "",
+      "referencias": [],
+      "refroes": [],
+      "textos": [],
+      "dialogos": [],
+      "musicas": []
+    },
+    {
+      "tipo": "",
+      "titulo": "",
+      "referencias": [],
+      "refroes": [],
+      "textos": [],
+      "dialogos": [],
+      "musicas": []
+    },
+    {
+      "tipo": "",
+      "titulo": "",
+      "referencias": [],
+      "refroes": [],
+      "textos": [],
+      "dialogos": [],
+      "musicas": []
+    },
+    {
+      "tipo": "",
+      "titulo": "",
+      "referencias": [],
+      "refroes": [],
+      "textos": [],
+      "dialogos": [],
+      "musicas": []
+    },
+    {
+      "tipo": "",
+      "titulo": "",
+      "referencias": [],
+      "refroes": [],
+      "textos": [],
+      "dialogos": [],
+      "musicas": []
+    },
+    {
+      "tipo": "",
+      "titulo": "",
+      "referencias": [],
+      "refroes": [],
+      "textos": [],
+      "dialogos": [],
+      "musicas": []
+    },
+    {
+      "tipo": "",
+      "titulo": "",
+      "referencias": [],
+      "refroes": [],
+      "textos": [],
+      "dialogos": [],
+      "musicas": []
+    },
+    {
+      "tipo": "",
+      "titulo": "",
+      "referencias": [],
+      "refroes": [],
+      "textos": [],
+      "dialogos": [],
+      "musicas": []
+    },
+    {
+      "tipo": "",
+      "titulo": "",
+      "referencias": [],
+      "refroes": [],
+      "textos": [],
+      "dialogos": [],
+      "musicas": []
+    },
+    {
+      "tipo": "",
+      "titulo": "",
+      "referencias": [],
+      "refroes": [],
+      "textos": [],
+      "dialogos": [],
+      "musicas": []
+    },
+    {
+      "tipo": "",
+      "titulo": "",
+      "referencias": [],
+      "refroes": [],
+      "textos": [],
+      "dialogos": [],
+      "musicas": []
+    },
+    {
+      "tipo": "",
+      "titulo": "",
+      "referencias": [],
+      "refroes": [],
+      "textos": [],
+      "dialogos": [],
+      "musicas": []
+    },
+    {
+      "tipo": "",
+      "titulo": "",
+      "referencias": [],
+      "refroes": [],
+      "textos": [],
+      "dialogos": [],
+      "musicas": []
+    },
+    {
+      "tipo": "",
+      "titulo": "",
+      "referencias": [],
+      "refroes": [],
+      "textos": [],
+      "dialogos": [],
+      "musicas": [
+        "Maria do Sonho de Deus | Edições CNBB"
+      ]
+    }
+  ]
+}
